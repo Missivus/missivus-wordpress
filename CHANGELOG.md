@@ -38,6 +38,7 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 - The repository moved to the Missivus GitHub organisation; links updated (the old address redirects).
 - ci: the release workflow creates the Release with GitHub's own gh CLI instead of the third-party
   softprops/action-gh-release (supply-chain hardening).
+- ci: GitHub builds the release zip and attaches it to the Release with its SHA-256.
 
 ### Fixed
 

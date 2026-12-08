@@ -33,7 +33,11 @@ find "$STAGE" -name '.*' -type f -delete
 mkdir -p dist
 rm -f "dist/missivus-$VERSION.zip"
 
-( cd "$STAGE" && zip -rq "missivus-$VERSION.zip" missivus )
+# STAMP is set by tools/build-release.sh: fixed times, order and permissions, so that one commit
+# always gives the same bytes.
+chmod -R u=rwX,go=rX "$STAGE/missivus"
+[ -z "${STAMP:-}" ] || find "$STAGE/missivus" -exec touch -t "$STAMP" {} +
+( cd "$STAGE" && find missivus | LC_ALL=C sort | zip -qX "missivus-$VERSION.zip" -@ )
 mv "$STAGE/missivus-$VERSION.zip" "dist/missivus-$VERSION.zip"
 
 echo "Built dist/missivus-$VERSION.zip"
