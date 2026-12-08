@@ -30,14 +30,13 @@ class Plugin {
 		add_filter( 'pre_wp_mail', array( $mailer, 'handle' ), 10, 2 );
 
 		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
+		add_filter( 'site_status_tests', array( SiteHealth::class, 'add_test' ) );
 
 		if ( is_admin() ) {
-			$page = new SettingsPage( $settings );
-			$test = new TestEmail( $settings, $mailer );
+			$page = new SettingsPage( $settings, new TestEmail( $settings, $mailer ) );
 
 			add_action( 'admin_menu', array( $page, 'add_menu' ) );
 			add_action( 'admin_init', array( $page, 'register_settings' ) );
-			add_action( 'admin_post_missivus_send_test', array( $test, 'handle' ) );
 		}
 	}
 

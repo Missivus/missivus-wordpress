@@ -29,12 +29,21 @@ class SettingsPage {
 	private $settings;
 
 	/**
+	 * The "Send test email" handler, which runs on this page.
+	 *
+	 * @var TestEmail
+	 */
+	private $test;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Settings $settings The effective configuration.
+	 * @param Settings  $settings The effective configuration.
+	 * @param TestEmail $test     The "Send test email" handler.
 	 */
-	public function __construct( Settings $settings ) {
+	public function __construct( Settings $settings, TestEmail $test ) {
 		$this->settings = $settings;
+		$this->test     = $test;
 	}
 
 	/**
@@ -43,13 +52,18 @@ class SettingsPage {
 	 * @return void
 	 */
 	public function add_menu() {
-		add_options_page(
+		$hook = add_options_page(
 			__( 'Missivus', 'missivus' ),
 			__( 'Missivus', 'missivus' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render' )
 		);
+
+		// False for a user who cannot open the page.
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( $this->test, 'handle' ) );
+		}
 	}
 
 	/**
@@ -141,9 +155,15 @@ class SettingsPage {
 		$problem = $this->settings->get_configuration_problem();
 		$ready   = '' === $problem;
 
+		// The reason can quote the certificate path, which is not a subsite administrator's to see
+		// when the network's wp-config.php supplies it.
+		if ( ! $ready && ! $this->settings->current_user_can_see_detail() ) {
+			$problem = __( 'the configuration is incomplete; ask your network administrator', 'missivus' );
+		}
+
 		?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="missivus_send_test" />
+		<form method="post" action="<?php echo esc_url( admin_url( 'options-general.php?page=' . self::PAGE_SLUG ) ); ?>">
+			<input type="hidden" name="missivus_send_test" value="1" />
 			<?php wp_nonce_field( 'missivus_send_test' ); ?>
 			<p>
 				<label for="missivus_test_recipient"><?php esc_html_e( 'Recipient', 'missivus' ); ?></label>
@@ -168,23 +188,20 @@ class SettingsPage {
 	}
 
 	/**
-	 * Shows the outcome of the last test email, if one just ran.
+	 * Shows the outcome of the test email this request sent, if it sent one.
 	 *
 	 * @return void
 	 */
 	private function render_test_result() {
-		$key    = 'missivus_test_result_' . get_current_user_id();
-		$result = get_transient( $key );
+		$result = $this->test->get_result();
 
-		if ( ! is_array( $result ) || ! isset( $result['text'] ) ) {
+		if ( null === $result ) {
 			return;
 		}
 
-		delete_transient( $key );
-
 		printf(
 			'<div class="notice %s"><p>%s</p></div>',
-			empty( $result['ok'] ) ? 'notice-error' : 'notice-success',
+			$result['ok'] ? 'notice-success' : 'notice-error',
 			esc_html( $result['text'] )
 		);
 	}

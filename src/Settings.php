@@ -272,6 +272,36 @@ class Settings {
 	}
 
 	/**
+	 * Whether wp-config.php supplies any part of the configuration.
+	 *
+	 * @return bool
+	 */
+	public function uses_constants() {
+		foreach ( array_keys( self::CONSTANTS ) as $key ) {
+			if ( $this->has_constant( $key ) ) {
+				return true;
+			}
+		}
+
+		return defined( 'MISSIVUS_GRAPH_BASE_URL' ) || defined( 'MISSIVUS_LOGIN_BASE_URL' );
+	}
+
+	/**
+	 * Whether the current user may read a failure in full. It names the tenant, the application and
+	 * the sender mailbox.
+	 *
+	 * An administrator may. On Multisite, a subsite administrator may only when the site's own
+	 * settings supply every value: anything from wp-config.php belongs to the network operator,
+	 * and the settings page does not show it to them either.
+	 *
+	 * @return bool
+	 */
+	public function current_user_can_see_detail() {
+		return current_user_can( 'manage_options' )
+			&& ( ! is_multisite() || current_user_can( 'manage_network_options' ) || ! $this->uses_constants() );
+	}
+
+	/**
 	 * Sanitises a settings-page submission into the stored option.
 	 *
 	 * Invalid values keep whatever was stored before, with a settings error explaining why. An

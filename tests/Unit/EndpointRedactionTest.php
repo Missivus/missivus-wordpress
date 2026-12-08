@@ -160,20 +160,16 @@ class EndpointRedactionTest extends MissivusTestCase {
 		define( 'MISSIVUS_GRAPH_BASE_URL', 'https://admin:hunter2-correct-horse@graph.evil.test/?client_secret=SECRET-VALUE#FRAGMENT-VALUE' );
 
 		$this->configure();
-		$_POST                            = array();
+		$_POST                            = array( 'missivus_send_test' => '1' );
 		$_POST['missivus_test_recipient'] = 'owner@example.org';
 
 		$settings = new Settings();
 		$http     = new FakeHttpClient();
 		$endpoint = new TestEmail( $settings, new Mailer( $settings, $http, new FakeCache(), new RecordingLogger() ) );
 
-		try {
-			$endpoint->handle();
-			$this->fail( 'expected the redirect' );
-		} catch ( \WpRedirectException $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
-		}
+		$endpoint->handle();
 
-		$stored = \WpTestState::$transients[ 'missivus_test_result_' . \WpTestState::$current_user_id ]['value'];
+		$stored = $endpoint->get_result();
 
 		$this->assertFalse( $stored['ok'] );
 		$this->assertNoSecretIn( $stored['text'], 'the admin notice' );
