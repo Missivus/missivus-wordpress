@@ -1,0 +1,22 @@
+# Where src/Vendor comes from. Checked by tools/verify-vendor.sh, in CI on every push.
+# repository: https://github.com/Solvetus/missivus-matomo
+# tag: v0.1.7
+# commit: 919683b3434a59ba0c36d30f5a49e9cdf6fd1eab
+# tree: 032f58f00159e2a606e7f575e31c09029ab663a5
+# path: libs/Solvetus -> src/Vendor/Solvetus
+# excluded: libs/autoload.php (src/Autoloader.php does its job)
+# v1.0.1 (the Matomo 6 line) carries the same libs/ tree.
+5bec3d78101368a43a8edd1fc7981faeb250d661fa7f8e20ec30c6f24cbe7cbb  src/Vendor/Solvetus/Missivus/Attachment.php
+5623b16953edfae34df59e09f2d4fbd635d224d40bfcdb21f5f961c2060b06d4  src/Vendor/Solvetus/Missivus/Auth/ClientAssertion.php
+014189dcd08a218c7d3357615a0774d4428262e2ac76a4422f0de3860d16483f  src/Vendor/Solvetus/Missivus/Auth/Credentials.php
+4a30fc2d288f309d949f8cf6b778ee83f1802d1b3dc2a0b156145ff519bb807e  src/Vendor/Solvetus/Missivus/Auth/TokenProvider.php
+8b432368422de7e57a04ba79e639f29d48dc20492c0b3f478d65e749d4553749  src/Vendor/Solvetus/Missivus/Contract/HttpClientInterface.php
+c80d3fdfbdb22f7c738ae6411c1e5b0cefb6988033b5d1f359d8621a26777141  src/Vendor/Solvetus/Missivus/Contract/HttpResponse.php
+2d9e0d86d765dde1371b9157055dda184dbfc8bcb8ca76f54250b99aac07ad20  src/Vendor/Solvetus/Missivus/Contract/LoggerInterface.php
+0bac87e141dfa531276198a66ab4fad2a9a7db6f613a5bb05e72da84bf443793  src/Vendor/Solvetus/Missivus/Contract/NullLogger.php
+78787cf52d3f1a7075eea303422f8de0fb2a45ba875c371783acb34625c3cf82  src/Vendor/Solvetus/Missivus/Contract/TokenCacheInterface.php
+1e7203281b84395767d506afb2e1777a84996397f5effe0f4874e00788201b0a  src/Vendor/Solvetus/Missivus/Endpoint.php
+36bafc9a1ccafa9f17a2b62d386b3d862f3f71c3036672c6136f40ebd756d0a5  src/Vendor/Solvetus/Missivus/Exception/GraphException.php
+c527be123f52f2649a29d3ca9a15cb6705c1d605f7f76a4c7fbba082ca80731e  src/Vendor/Solvetus/Missivus/GraphMailer.php
+b90ef3f7ce04d470684581c3e1c72bdd7882dc39f46459514fdb264b05485a66  src/Vendor/Solvetus/Missivus/Message.php
+43db930a6e06d2366731b470cd3f7eb109114ed4bdf804f26cd37f462349451f  src/Vendor/Solvetus/Missivus/Redactor.php
