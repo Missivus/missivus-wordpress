@@ -19,6 +19,10 @@ use Solvetus\Missivus\Contract\HttpResponse;
  *
  * The contract: an HTTP error status is a normal return with that status set; throw — a
  * \RuntimeException — only when the request could not be made at all.
+ *
+ * Redirects are never followed. WordPress would repeat the headers and the body, so the client
+ * secret or the bearer token, to whatever host the redirect names. Microsoft's endpoints do not
+ * redirect these requests; a 3xx comes back as a status like any other and fails the send.
  */
 class HttpClient implements HttpClientInterface {
 
@@ -65,10 +69,11 @@ class HttpClient implements HttpClientInterface {
 		$response = wp_remote_request(
 			$url,
 			array(
-				'method'  => $method,
-				'body'    => (string) $body,
-				'headers' => $headers,
-				'timeout' => (int) $timeout,
+				'method'      => $method,
+				'body'        => (string) $body,
+				'headers'     => $headers,
+				'timeout'     => (int) $timeout,
+				'redirection' => 0,
 			)
 		);
 

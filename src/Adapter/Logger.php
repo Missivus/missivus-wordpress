@@ -12,9 +12,8 @@ namespace Missivus\Adapter;
 use Solvetus\Missivus\Contract\LoggerInterface;
 
 /**
- * LoggerInterface over error_log(). Messages arrive already redacted — the transport passes
- * everything through Redactor before it gets here, and the plugin's own messages carry no
- * secrets.
+ * LoggerInterface over error_log(). Messages arrive already redacted: Mailer wraps this class in
+ * ScrubbedLogger.
  *
  * Errors and warnings are written unconditionally, not gated on WP_DEBUG: "nothing fails
  * silently" is the product promise, and a Graph failure on a production site must land in the
@@ -56,13 +55,16 @@ class Logger implements LoggerInterface {
 	}
 
 	/**
-	 * One line to the PHP error log.
+	 * One line to the PHP error log, and only one: a line break in a value must not be able to
+	 * forge a second entry.
 	 *
 	 * @param string $level   error, warning or info.
 	 * @param string $message Already redacted.
 	 * @return void
 	 */
 	private function write( $level, $message ) {
+		$message = preg_replace( '/[\x00-\x1f\x7f]+/', ' ', $message );
+
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the brief's contract: failures are logged via error_log and never swallowed, whatever the site's logging setup.
 		error_log( '[missivus] ' . $level . ': ' . $message );
 	}

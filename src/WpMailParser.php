@@ -122,7 +122,53 @@ class WpMailParser {
 			$message->addAttachment( $attachment );
 		}
 
+		$embeds = isset( $atts['embeds'] ) ? $atts['embeds'] : array();
+		$embeds = is_array( $embeds ) ? $embeds : explode( "\n", trim( (string) $embeds ) );
+		$embeds = count( array_filter( $embeds ) );
+
+		if ( $embeds > 0 ) {
+			$this->logger->warning( 'Missivus: ' . $embeds . ' embedded images were dropped; not yet supported' );
+		}
+
 		return $message;
+	}
+
+	/**
+	 * How the log refers to each attachment: by position and, when WordPress knows the file type,
+	 * by extension. A file name or a path can name a person, so neither is ever logged.
+	 *
+	 * @param string|array $attachments wp_mail()'s attachments argument.
+	 * @return array Each entry: [ 'path' => string, 'name' => string, 'label' => string ].
+	 */
+	public static function list_attachments( $attachments ) {
+		if ( empty( $attachments ) ) {
+			return array();
+		}
+
+		if ( ! is_array( $attachments ) ) {
+			$attachments = explode( "\n", str_replace( "\r\n", "\n", (string) $attachments ) );
+		}
+
+		$listed = array();
+
+		foreach ( $attachments as $filename => $path ) {
+			$path = trim( (string) $path );
+
+			if ( '' === $path ) {
+				continue;
+			}
+
+			$name     = is_string( $filename ) && '' !== $filename ? $filename : basename( $path );
+			$filetype = wp_check_filetype( $name );
+
+			$listed[] = array(
+				'path'  => $path,
+				'name'  => $name,
+				'label' => 'attachment ' . ( count( $listed ) + 1 ) . ( empty( $filetype['ext'] ) ? '' : ' (.' . strtolower( $filetype['ext'] ) . ')' ),
+			);
+		}
+
+		return $listed;
 	}
 
 	/**
@@ -161,8 +207,11 @@ class WpMailParser {
 			}
 
 			if ( ! in_array( $name, self::$known_headers, true ) ) {
+				// The name comes from whoever called wp_mail(), so it is logged only when it looks
+				// like a header name and not like a stray line of somebody's message.
 				$this->logger->warning(
-					'Missivus: dropping the "' . $name . '" header — Microsoft Graph sendMail does not carry custom headers'
+					'Missivus: dropping ' . ( preg_match( '/^[a-z0-9-]{1,64}$/', $name ) ? 'the "' . $name . '"' : 'a malformed' )
+					. ' header — Microsoft Graph sendMail does not carry custom headers'
 				);
 				continue;
 			}
@@ -233,42 +282,21 @@ class WpMailParser {
 	 *                        it would have under PHPMailer.
 	 */
 	private function parse_attachments( $attachments ) {
-		if ( empty( $attachments ) ) {
-			return array();
-		}
-
-		if ( ! is_array( $attachments ) ) {
-			$attachments = explode( "\n", str_replace( "\r\n", "\n", (string) $attachments ) );
-		}
-
 		$parsed = array();
 
-		foreach ( $attachments as $filename => $path ) {
-			$path = trim( (string) $path );
-
-			if ( '' === $path ) {
-				continue;
-			}
-
-			$name = is_string( $filename ) && '' !== $filename ? $filename : basename( $path );
-
-			if ( ! is_readable( $path ) ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the message goes to error_log and is escaped by whoever renders it; entity-escaping a filesystem path here would mangle the log.
-				throw new GraphException( 'Missivus: attachment file is not readable at ' . $path );
-			}
-
+		foreach ( self::list_attachments( $attachments ) as $attachment ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local attachment path, not a remote URL; WP_Filesystem is for writes.
-			$bytes = file_get_contents( $path );
+			$bytes = is_readable( $attachment['path'] ) ? file_get_contents( $attachment['path'] ) : false;
 
 			if ( false === $bytes ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- same as above: log-bound, escaped at output.
-				throw new GraphException( 'Missivus: attachment file could not be read at ' . $path );
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a fixed text with a position and a known file extension; escaped by whoever renders it.
+				throw new GraphException( 'Missivus: ' . $attachment['label'] . ' is not readable' );
 			}
 
-			$filetype = wp_check_filetype( $name );
+			$filetype = wp_check_filetype( $attachment['name'] );
 			$mime     = ! empty( $filetype['type'] ) ? $filetype['type'] : 'application/octet-stream';
 
-			$parsed[] = new Attachment( $name, $bytes, $mime );
+			$parsed[] = new Attachment( $attachment['name'], $bytes, $mime );
 		}
 
 		return $parsed;

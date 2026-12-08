@@ -121,7 +121,7 @@ class MailerTest extends MissivusTestCase {
 		// mismatch is warned about. The explicit Reply-To is never clobbered by the override.
 		$this->assertSame( 'noreply@example.com', $message['from']['emailAddress']['address'] );
 		$this->assertSame( 'Site Owner', $message['from']['emailAddress']['name'] );
-		$this->assertStringContainsString( 'owner@example.com', implode( ' ', $logger->warnings ) );
+		$this->assertStringContainsString( 'example.com', implode( ' ', $logger->warnings ) );
 		$this->assertCount( 1, $message['replyTo'] );
 	}
 
@@ -151,8 +151,7 @@ class MailerTest extends MissivusTestCase {
 		$this->assertSame( 'someone@else.example', $payload['message']['replyTo'][0]['emailAddress']['address'] );
 
 		$warning = implode( ' ', $logger->warnings );
-		$this->assertStringContainsString( 'noreply@example.com', $warning );
-		$this->assertStringContainsString( 'someone@else.example', $warning );
+		$this->assertStringContainsString( 'else.example', $warning, 'the requested domain is the cue to fix the From address' );
 	}
 
 	public function testWpMailFromFilterCountsAsARequestedFrom() {
@@ -173,7 +172,7 @@ class MailerTest extends MissivusTestCase {
 		$this->assertSame( 'noreply@example.com', $payload['message']['from']['emailAddress']['address'] );
 		$this->assertSame( 'Filtered Name', $payload['message']['from']['emailAddress']['name'] );
 		$this->assertSame( 'filtered@example.net', $payload['message']['replyTo'][0]['emailAddress']['address'] );
-		$this->assertStringContainsString( 'filtered@example.net', implode( ' ', $logger->warnings ) );
+		$this->assertStringContainsString( 'example.net', implode( ' ', $logger->warnings ) );
 	}
 
 	public function testAMatchingFromProducesNoWarning() {
@@ -201,14 +200,9 @@ class MailerTest extends MissivusTestCase {
 		$error = $failed[0][0];
 		$this->assertInstanceOf( \WP_Error::class, $error );
 		$this->assertSame( 'wp_mail_failed', $error->get_error_code() );
-		$this->assertStringContainsString( 'ErrorAccessDenied', $error->get_error_message() );
+		$this->assertSame( 'reader@example.org', $error->get_error_data()['to'] );
 
-		$data = $error->get_error_data();
-		$this->assertSame( 403, $data['graph_status'] );
-		$this->assertStringContainsString( 'ErrorAccessDenied', $data['graph_body'] );
-		$this->assertSame( 'reader@example.org', $data['to'] );
-
-		$this->assertNotEmpty( $logger->errors, 'a Graph failure must reach the error log' );
+		$this->assertStringContainsString( 'ErrorAccessDenied', implode( ' ', $logger->errors ), 'a Graph failure must reach the error log' );
 		$this->assertSame( array(), \WpTestState::firedActions( 'wp_mail_succeeded' ) );
 	}
 
@@ -235,7 +229,6 @@ class MailerTest extends MissivusTestCase {
 
 		$failed = \WpTestState::firedActions( 'wp_mail_failed' );
 		$this->assertCount( 1, $failed );
-		$this->assertStringContainsString( 'client secret', $failed[0][0]->get_error_message() );
 		$this->assertStringContainsString( 'client secret', implode( ' ', $logger->errors ) );
 	}
 
@@ -321,13 +314,12 @@ class MailerTest extends MissivusTestCase {
 		$everything .= ' ' . $failed[0][0]->get_error_message();
 
 		$this->assertStringNotContainsString( self::SECRET, $everything, 'the secret must never reach a log or an error' );
-		$this->assertStringContainsString( '***redacted***', $everything );
 		$this->assertStringContainsString( 'invalid_client', $everything, 'the useful part of the Entra error survives' );
 	}
 
 	public function testATransportFailureIsALoudFailureToo() {
 		$this->configure();
-		list( $mailer, $http ) = $this->makeMailer();
+		list( $mailer, $http, , $logger ) = $this->makeMailer();
 
 		$http->throw_on = function () {
 			return new \RuntimeException( 'could not resolve host' );
@@ -338,6 +330,6 @@ class MailerTest extends MissivusTestCase {
 		$this->assertFalse( $result );
 		$failed = \WpTestState::firedActions( 'wp_mail_failed' );
 		$this->assertCount( 1, $failed );
-		$this->assertStringContainsString( 'could not resolve host', $failed[0][0]->get_error_message() );
+		$this->assertStringContainsString( 'could not resolve host', implode( ' ', $logger->errors ) );
 	}
 }

@@ -50,6 +50,7 @@ class AdapterTest extends MissivusTestCase {
 		$this->assertSame( 'PUT', $seen[1]['method'] );
 		$this->assertSame( 'raw-bytes', $seen[1]['body'] );
 		$this->assertSame( 120, $seen[1]['timeout'] );
+		$this->assertSame( 0, $seen[1]['redirection'], 'a redirect would resend the secret or the token to another host' );
 		$this->assertSame( 'bytes 0-8/9', $seen[1]['headers']['Content-Range'] );
 
 		$this->assertSame( 202, $response->getStatus() );

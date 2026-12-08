@@ -16,6 +16,9 @@ class WpTestState {
 	public static $actions_fired = array();
 	public static $settings_errors = array();
 	public static $user_can = true;
+	public static $denied_caps = array();
+	public static $multisite = false;
+	public static $doing_cron = false;
 	public static $valid_nonce = true;
 	public static $redirects = array();
 	public static $remote_handler = null;
@@ -28,6 +31,9 @@ class WpTestState {
 		self::$actions_fired = array();
 		self::$settings_errors = array();
 		self::$user_can = true;
+		self::$denied_caps = array();
+		self::$multisite = false;
+		self::$doing_cron = false;
 		self::$valid_nonce = true;
 		self::$redirects = array();
 		self::$remote_handler = null;
@@ -121,6 +127,22 @@ function apply_filters( $tag, $value ) {
 
 function do_action( $tag, ...$args ) {
 	WpTestState::$actions_fired[] = array( $tag, $args );
+
+	foreach ( isset( WpTestState::$filters[ $tag ] ) ? WpTestState::$filters[ $tag ] : array() as $callback ) {
+		call_user_func_array( $callback, $args );
+	}
+}
+
+function add_action( $tag, $callback, $priority = 10, $accepted_args = 1 ) {
+	return add_filter( $tag, $callback, $priority, $accepted_args );
+}
+
+function is_multisite() {
+	return WpTestState::$multisite;
+}
+
+function wp_doing_cron() {
+	return WpTestState::$doing_cron;
 }
 
 function __( $text, $domain = 'default' ) {
@@ -188,13 +210,13 @@ function wp_check_filetype( $filename ) {
 	$ext = strtolower( (string) pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
 
 	return array(
-		'ext'  => '' !== $ext ? $ext : false,
+		'ext'  => isset( $map[ $ext ] ) ? $ext : false,
 		'type' => isset( $map[ $ext ] ) ? $map[ $ext ] : false,
 	);
 }
 
 function current_user_can( $capability ) {
-	return WpTestState::$user_can;
+	return WpTestState::$user_can && ! in_array( $capability, WpTestState::$denied_caps, true );
 }
 
 function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
