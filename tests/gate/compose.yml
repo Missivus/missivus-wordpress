@@ -1,0 +1,45 @@
+# The rig of the negative gate. No published ports and no way out: the network is internal.
+# tests/gate/run.sh sets every variable.
+services:
+  db:
+    image: ${MARIADB}
+    environment: { MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1", MARIADB_DATABASE: wordpress }
+    tmpfs: [ /var/lib/mysql ]
+    healthcheck: { test: [ CMD, healthcheck.sh, --connect, --innodb_initialized ], interval: 2s, retries: 60 }
+  mailpit:
+    image: ${MAILPIT}
+  mock:
+    image: ${PHP_84_CLI}
+    command: [ php, /gate/mock.php, /shared/journal ]
+    volumes: &files [ "${GATE_WORK}/gate:/gate:ro", "shared:/shared" ]
+    networks: { default: { aliases: [ login.mock.test, graph.mock.test ] } }
+    depends_on: { files: { condition: service_completed_successfully } }
+  elsewhere:
+    image: ${PHP_84_CLI}
+    command: [ php, /gate/mock.php, /shared/elsewhere ]
+    volumes: *files
+    networks: { default: { aliases: [ elsewhere.mock.test ] } }
+    depends_on: { files: { condition: service_completed_successfully } }
+  # WordPress, WooCommerce, WP-CLI and the plugin, put into a volume. The only service with a
+  # connection to the internet, and the only one that never runs the plugin.
+  files:
+    image: ${WP_CLI}
+    user: root
+    entrypoint: [ sh, /gate/files.sh ]
+    environment: [ WP_VERSION, WC_VERSION, WC_SHA256 ]
+    volumes: [ "${GATE_WORK}/gate:/gate:ro", "${GATE_WORK}/plugin:/plugin:ro", "www:/var/www/html", "shared:/shared" ]
+    networks: [ internet ]
+  wordpress:
+    image: ${GATE_WP_IMAGE}
+    entrypoint: [ apache2-foreground ]
+    volumes: [ "${GATE_WORK}/gate:/gate:ro", "www:/var/www/html", "shared:/shared" ]
+    depends_on:
+      db: { condition: service_healthy }
+      files: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+      mock: { condition: service_started }
+      elsewhere: { condition: service_started }
+networks:
+  default: { internal: true }
+  internet: {}
+volumes: { www: {}, shared: {} }
