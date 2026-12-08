@@ -1,6 +1,6 @@
 # Missivus for WordPress — PLAN
 
-The architecture record for `Solvetus/missivus-wordpress` v0.1.0, written before the first line of
+The architecture record for `Missivus/missivus-wordpress` v0.1.0, written before the first line of
 plugin code, per [docs/BRIEF.md](docs/BRIEF.md). The sibling repository
 `Solvetus/missivus-matomo` is the reference implementation: same product, same decisions, same
 documentation voice, and — the hard rule — **the same Graph transport, vendored unchanged**.

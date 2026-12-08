@@ -83,6 +83,6 @@ Initial release.
 - 46 PHPUnit tests against a mocked Graph; PHPCS with WordPress-Coding-Standards clean; the
   official Plugin Check passing; `php -l` clean under PHP 7.2, WordPress's floor.
 
-[0.1.2]: https://github.com/Solvetus/missivus-wordpress/releases/tag/v0.1.2
-[0.1.1]: https://github.com/Solvetus/missivus-wordpress/releases/tag/v0.1.1
-[0.1.0]: https://github.com/Solvetus/missivus-wordpress/releases/tag/v0.1.0
+[0.1.2]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.2
+[0.1.1]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.0

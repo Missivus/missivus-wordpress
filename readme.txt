@@ -61,7 +61,7 @@ Missivus is free and open source (GPLv3), from [Solvetus](https://solvetus.com).
 == Installation ==
 
 1. Install and activate the plugin. Activating changes nothing on its own — Missivus starts switched off and WordPress keeps sending mail exactly as before.
-2. Create an app registration in Microsoft Entra, grant it the **Mail.Send** application permission (plus **Mail.ReadWrite** if you send attachments over 3 MB), grant admin consent, and give it a client secret. The [step-by-step guide](https://github.com/Solvetus/missivus-wordpress/blob/main/docs/INSTALL.md) spells out every click — it assumes you have never opened Microsoft Entra.
+2. Create an app registration in Microsoft Entra, grant it the **Mail.Send** application permission (plus **Mail.ReadWrite** if you send attachments over 3 MB), grant admin consent, and give it a client secret. The [step-by-step guide](https://github.com/Missivus/missivus-wordpress/blob/main/docs/INSTALL.md) spells out every click — it assumes you have never opened Microsoft Entra.
 3. Create a **shared mailbox** to send from, and scope the app to it with an **Exchange application access policy** — the guide's Part 5, with a command that proves it took effect.
 4. In WordPress, go to **Settings → Missivus**, fill in the Directory (tenant) ID, Application (client) ID, client secret and sender mailbox, tick **Send email through Microsoft Graph**, and click **Save Changes**.
 5. Press **Send test email**. The button stays disabled until the saved settings are complete, and failures show the exact error Microsoft returned.
@@ -100,7 +100,7 @@ Yes, per site: each site has its own settings (or its own constants) and sends a
 
 = Where do I report a bug, or a security problem? =
 
-Bugs and feature requests: [the issue tracker](https://github.com/Solvetus/missivus-wordpress/issues). Security problems: email security@missivus.com instead, and please give us a chance to fix it before it becomes public.
+Bugs and feature requests: [the issue tracker](https://github.com/Missivus/missivus-wordpress/issues). Security problems: email security@missivus.com instead, and please give us a chance to fix it before it becomes public.
 
 == Screenshots ==
 

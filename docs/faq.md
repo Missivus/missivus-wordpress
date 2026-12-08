@@ -155,7 +155,7 @@ version.
 ## Where do I report a bug, or a security problem?
 
 Bugs and feature requests: the
-[issue tracker](https://github.com/Solvetus/missivus-wordpress/issues).
+[issue tracker](https://github.com/Missivus/missivus-wordpress/issues).
 
 Security problems: email <security@missivus.com> instead, and please give us a chance to fix it
 before it becomes public. [docs/SECURITY.md](SECURITY.md) documents what has already been reviewed.

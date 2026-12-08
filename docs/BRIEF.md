@@ -18,9 +18,9 @@ Solvetus sells installation and support.
 
 ## Repo
 
-`Solvetus/missivus-wordpress` (public GitHub, currently empty). Local folder is this one. Plugin
+`Missivus/missivus-wordpress` (public GitHub, currently empty). Local folder is this one. Plugin
 slug `missivus`, main file `missivus.php`, text domain `missivus`, namespace `Missivus\`.
-Initialise git here, remote `git@github.com:Solvetus/missivus-wordpress.git`, branch `main`.
+Initialise git here, remote `git@github.com:Missivus/missivus-wordpress.git`, branch `main`.
 Commit identity comes from the `~/.gitconfig` includeIf for `/Users/rds/Projects/Solvetus/`.
 
 ## Read first (WordPress side)
