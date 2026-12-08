@@ -1,0 +1,71 @@
+# Everything runs in Docker, from images pinned in tests/images.env, through the same scripts a
+# developer runs. The only action is GitHub's own checkout, pinned to a commit.
+name: Tests
+
+on:
+  push:
+    branches: [ main, 'release/**' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Vendor manifest, versions, lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/check.sh static
+
+  phpcs:
+    name: WordPress Coding Standards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/check.sh phpcs
+
+  unit:
+    name: PHPUnit · PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.3', '8.4', '8.5' ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/check.sh unit ${{ matrix.php }}
+
+  # 6.9 is "Requires at least": the oldest WordPress that supports all three PHP versions.
+  gate:
+    name: Gate · PHP ${{ matrix.php }} · WordPress ${{ matrix.wordpress }} ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.3', '8.4', '8.5' ]
+        wordpress: [ 'latest', '6.9.12' ]
+        mode: [ '' ]
+        include:
+          - { php: '8.4', wordpress: 'latest', mode: '--multisite' }
+          - { php: '8.2', wordpress: 'latest', mode: '--old-php' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/gate/run.sh ${{ matrix.php }} ${{ matrix.wordpress }} ${{ matrix.mode }}
