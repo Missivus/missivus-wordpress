@@ -102,7 +102,9 @@ the admin notice — and that no HTTP request was built at all.
 ### 3b. A failed send tells the public nothing
 
 Redacted is not the same as public. Until 0.1.3 the message and data of `wp_mail_failed` held
-Microsoft's whole answer, without secrets but with the tenant ID, the application ID and the mailbox.
+Microsoft's answer, up to 2,000 bytes, with the tenant ID, the application ID and the mailbox. Secrets
+were masked, but only after the text was cut: a secret repeated across the cut-off kept its first
+part. We know of no Microsoft error that repeats the secret. The transport now masks first.
 Form plugins may show that message to visitors. WooCommerce 10.9 and later copies it into its log and
 into order notes, which shop managers can read.
 

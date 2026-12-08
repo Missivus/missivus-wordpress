@@ -116,7 +116,8 @@ Bugs and feature requests: [the issue tracker](https://github.com/Missivus/missi
 
 = 0.1.3 =
 * Requires PHP 8.3 and WordPress 6.9. On an older PHP the plugin does not run, administrators see a notice, and WordPress uses its own mailer.
-* Security: when an email could not be sent, other plugins received Microsoft's full error, with your tenant ID, application ID and mailbox. Form plugins could show it to visitors, and WooCommerce 10.9 and later copied it into its logs and order notes. They now get a generic message with a reference. No secret was exposed this way.
+* Security: when an email could not be sent, other plugins received Microsoft's full error, with your tenant ID, application ID and mailbox. Form plugins could show it to visitors, and WooCommerce 10.9 and later copied it into its logs and order notes. They now get a generic message with a reference.
+* Security: if a long error repeated a secret at the point where Missivus cuts the text off, part of the secret stayed readable. We know of no Microsoft error that repeats the secret.
 * Security: the PHP error log no longer holds Microsoft's error text, your IDs, the mailbox, visitors' addresses or attachment names.
 * Security: redirects are no longer followed, because WordPress would repeat the client secret or the access token to the new address.
 * Security: an unexpected error while sending, for example in another plugin's filter, is now a failed send and not a fatal error.

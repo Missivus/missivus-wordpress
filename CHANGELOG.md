@@ -23,8 +23,9 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 - Any `Throwable` during delivery is a failed send, not a fatal error.
 - Multisite: a subsite administrator no longer sees error detail that comes from the network's
   `wp-config.php`.
-- From the transport: error bodies are redacted before they are shortened, so no part of a secret can
-  be left over.
+- From the transport: error bodies are redacted before they are shortened. Until now, a secret repeated
+  across the 2,000-byte cut-off kept its first part, in the log and in `wp_mail_failed`. We know of no
+  Microsoft error that repeats the secret.
 
 ### Changed
 
