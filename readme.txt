@@ -1,9 +1,9 @@
 === Missivus ===
 Contributors: solvetus
 Tags: email, microsoft 365, graph api, smtp, wp mail
-Requires at least: 5.7
-Tested up to: 7.0
-Requires PHP: 7.2
+Requires at least: 6.9
+Tested up to: 7.2
+Requires PHP: 8.3
 Stable tag: 0.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -37,7 +37,8 @@ The scoping is what makes this safe. An **Exchange application access policy** r
 * **Large attachments never fail on size.** Files under 3 MB go inline; anything larger is uploaded through a Graph upload session automatically. There is no setting that can get this wrong.
 * **Client secret or certificate.** A client secret is the quickest way in and is the default; a certificate is supported as optional hardening.
 * **Secrets can stay out of the database.** Every value can come from a constant in `wp-config.php` (`MISSIVUS_TENANT_ID`, `MISSIVUS_CLIENT_ID`, `MISSIVUS_CLIENT_SECRET`, `MISSIVUS_SENDER`, and friends), which then wins over the settings UI and is never written to the options table.
-* **Nothing fails silently.** A Graph failure is logged at error level, announced on the `wp_mail_failed` action with the exact Microsoft error attached, and — unless you explicitly turn on the fallback — reported as a failed send. Nothing is swallowed.
+* **Nothing fails silently.** A Graph failure is logged at error level, announced on the `wp_mail_failed` action, and — unless you explicitly turn on the fallback — reported as a failed send.
+* **Visitors never see Microsoft's error.** They, and every other plugin, get a generic message with a reference. The log has the error codes under the same reference.
 * **A test-email button** that shows you the exact error Microsoft returned.
 * **No third-party runtime dependencies.** No Composer, no SDK, nothing beyond what WordPress already ships.
 
@@ -52,7 +53,7 @@ Nothing else leaves your site, nothing is sent anywhere while the plugin is swit
 
 = What you need =
 
-* WordPress 5.7 or later, PHP 7.2 or later with the `openssl` and `json` extensions.
+* WordPress 6.9 or later, PHP 8.3 or later with the `openssl` and `json` extensions.
 * A Microsoft 365 tenant, and an administrator who can create an app registration, grant admin consent, and run one Exchange Online PowerShell command.
 * A shared mailbox to send from. It needs **no licence**.
 
@@ -84,7 +85,7 @@ No. It ships switched off. Activating the plugin changes nothing at all: `wp_mai
 
 = What does the From address become? =
 
-The shared mailbox, always. Application-only Graph can only send as the nominated mailbox, and Exchange rejects anything else, so Missivus forces it. When something asked for a different From, the requested address is kept as Reply-To and a warning naming both addresses is written to the log. Set your site's From address to the shared mailbox to silence it.
+The shared mailbox, always. Application-only Graph can only send as the nominated mailbox, and Exchange rejects anything else, so Missivus forces it. When something asked for a different From, the requested address is kept as Reply-To and a warning with the requested domain is written to the log. Set your site's From address to the shared mailbox to silence it.
 
 = What happens with attachments over 3 MB? =
 
@@ -92,7 +93,11 @@ They still send. Graph's inline limit is 3 MB, so above it Missivus automaticall
 
 = What happens when Microsoft is down or the secret expired? =
 
-The send fails loudly: `wp_mail()` returns false, the `wp_mail_failed` action fires with the exact Microsoft error attached, and the same error is written to the PHP error log. If you would rather WordPress fell back to its own mailer, there is a switch for that — off by default, deliberately: a failure you can see beats an email that quietly goes out misconfigured.
+The send fails loudly: `wp_mail()` returns false, the `wp_mail_failed` action fires with a generic message and a reference, and the PHP error log gets a line with the same reference and Microsoft's error codes. Press **Send test email** for Microsoft's full answer. If you would rather WordPress fell back to its own mailer, there is a switch for that — off by default, deliberately: a failure you can see beats an email that quietly goes out misconfigured.
+
+= Do embedded images work? =
+
+Not yet. WordPress 6.9 added an `embeds` argument to `wp_mail()`. Missivus sends the email without those images and writes a warning to the log. Images that an email links to by URL are not affected.
 
 = Does it work on multisite? =
 
@@ -110,7 +115,16 @@ Bugs and feature requests: [the issue tracker](https://github.com/Missivus/missi
 == Changelog ==
 
 = 0.1.3 =
-* Maintenance: the repository moved to the Missivus GitHub organisation, so links in the documentation now point there. Release workflow hardened (GitHub-owned tooling only). No code changes.
+* Requires PHP 8.3 and WordPress 6.9. On an older PHP the plugin does not run, administrators see a notice, and WordPress uses its own mailer.
+* Security: when an email could not be sent, other plugins received Microsoft's full error, with your tenant ID, application ID and mailbox. Form plugins could show it to visitors, and WooCommerce 10.9 and later copied it into its logs and order notes. They now get a generic message with a reference. No secret was exposed this way.
+* Security: the PHP error log no longer holds Microsoft's error text, your IDs, the mailbox, visitors' addresses or attachment names.
+* Security: redirects are no longer followed, because WordPress would repeat the client secret or the access token to the new address.
+* Security: an unexpected error while sending, for example in another plugin's filter, is now a failed send and not a fatal error.
+* Site Health warns when PHP may lack the November 2026 security fixes.
+* Embedded images (the new `embeds` argument in WordPress 6.9) are not supported yet. The log now has a warning when images were dropped.
+* For developers: `wp_mail_failed` no longer has `graph_status` and `graph_body` in its data. It has `missivus_reference`.
+* The vendored Graph transport is resynced from missivus-matomo v0.1.7, and remains byte-for-byte identical to it.
+* The repository moved to the Missivus GitHub organisation.
 
 = 0.1.2 =
 * Docs: corrected the SMTP AUTH retirement timeline to match Microsoft's 2026-01-27 schedule update — the previous wording read as though basic-auth SMTP was already dead rather than being phased out on a schedule. No code changes.
@@ -123,6 +137,9 @@ Bugs and feature requests: [the issue tracker](https://github.com/Missivus/missi
 * Initial release. Routes every wp_mail() through Microsoft Graph sendMail with OAuth2 client credentials (secret or certificate, PS256 with an RS256 escape hatch), token caching in a transient with a five-minute refresh margin, forced-From with a Reply-To keep, inline and upload-session attachments, wp-config.php constant overrides, a test-email button, and an off-by-default fallback to the stock mailer. Nothing fails silently.
 
 == Upgrade Notice ==
+
+= 0.1.3 =
+Security fix: other plugins could show Microsoft's full error to visitors. Needs PHP 8.3 and WordPress 6.9. WooCommerce logs and order notes written before the update may still hold old error texts.
 
 = 0.1.2 =
 Docs-only correction to the SMTP retirement timeline and a few stale references. No functional change; upgrading is optional.

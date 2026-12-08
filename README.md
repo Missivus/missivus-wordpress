@@ -52,15 +52,16 @@ verify it actually took effect.
 - **Secrets can stay out of the database.** Every value can come from a `MISSIVUS_*` constant in
   `wp-config.php`, which then wins over the settings UI and is never written to the options table.
 - **Nothing fails silently.** A Graph failure is logged at error level, announced on
-  `wp_mail_failed` with the exact Microsoft error attached, and — unless you explicitly turn on the
-  fallback — reported as a failed send. Nothing is swallowed.
+  `wp_mail_failed`, and — unless you explicitly turn on the fallback — reported as a failed send.
+- **Visitors never see Microsoft's error.** They, and every other plugin, get a generic message with
+  a reference. The log has the error codes under the same reference.
 - **A test-email button** that shows you the exact error Microsoft returned.
 - **No third-party runtime dependencies.** No Composer, no SDK, nothing beyond what WordPress
   already ships.
 
 ### What you need
 
-- WordPress 5.7 or later, PHP 7.2 or later with the `openssl` and `json` extensions
+- WordPress 6.9 or later, PHP 8.3 or later with the `openssl` and `json` extensions
 - A Microsoft 365 tenant, and an administrator who can create an app registration, grant admin
   consent, and run one Exchange Online PowerShell command
 - A shared mailbox to send from. It needs **no licence**
@@ -151,10 +152,14 @@ Found a vulnerability? Email <security@missivus.com> rather than opening a publi
 ## Development
 
 ```
-php phpunit.phar -c phpunit.xml.dist    # the unit suite — mocked Graph, no WordPress loaded
-vendor/bin/phpcs                        # WordPress-Coding-Standards (composer install first)
-./tools/build-zip.sh                    # builds dist/missivus-<version>.zip
+tests/check.sh static          # vendor manifest, version numbers, lint
+tests/check.sh unit 8.4        # the unit suite — mocked Graph, no WordPress loaded
+tests/check.sh phpcs           # WordPress Coding Standards
+tests/gate/run.sh 8.4 latest   # real WordPress and WooCommerce: does any error leak?
+./tools/build-zip.sh           # builds dist/missivus-<version>.zip
 ```
+
+The tests need Docker and nothing else.
 
 [PLAN.md](PLAN.md) documents the architecture, the `pre_wp_mail` seam, and — usefully before a
 WordPress upgrade — the exact list of WordPress internals this plugin depends on.
@@ -162,7 +167,8 @@ WordPress upgrade — the exact list of WordPress internals this plugin depends 
 The Microsoft Graph transport in [`src/Vendor/Solvetus/Missivus/`](src/Vendor/Solvetus/Missivus/)
 is vendored **unchanged** from [missivus-matomo](https://github.com/Solvetus/missivus-matomo): it
 depends only on `openssl`, `json`, a two-method HTTP interface and a three-method cache interface.
-Fixes to it go upstream first, never here.
+Fixes to it go upstream first, never here. `tools/vendor-manifest.txt` records the upstream tag and
+the SHA-256 of every file, and CI checks it.
 
 Release history is in [CHANGELOG.md](CHANGELOG.md).
 

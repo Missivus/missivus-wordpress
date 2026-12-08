@@ -5,6 +5,11 @@ plugin code, per [docs/BRIEF.md](docs/BRIEF.md). The sibling repository
 `Solvetus/missivus-matomo` is the reference implementation: same product, same decisions, same
 documentation voice, and — the hard rule — **the same Graph transport, vendored unchanged**.
 
+> **Changed since, 0.1.3 (2026-12-08).** Minimum PHP 8.3 and WordPress 6.9. `wp_mail_failed` and the log
+> no longer carry Microsoft's error text, the test-email result is shown in the response and not
+> stored, and redirects are not followed. [docs/SECURITY.md](docs/SECURITY.md) 3b and 3c describe
+> the current behaviour; where this record differs, they win.
+
 ---
 
 ## 1. What this is

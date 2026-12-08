@@ -56,7 +56,7 @@ immediate for new tokens and nothing needs restarting.
 Application-only Graph sends as `/users/{sender}` and Exchange rejects a mismatched From, so the
 configured shared mailbox always wins. When a plugin or theme asked for a different From — by
 header or by the `wp_mail_from` filter — the requested address is kept as Reply-To (unless an
-explicit Reply-To was set) and a warning naming both addresses goes to the log. Set your site's
+explicit Reply-To was set) and a warning with the requested domain goes to the log. Set your site's
 From address to the shared mailbox and the warning goes away.
 
 ## What happens with attachments over 3 MB?
@@ -113,6 +113,28 @@ The optional **fall back to the WordPress mailer** switch is also off by default
 a failure you can see beats an email that quietly goes nowhere. Either way, every Graph failure is
 written to the PHP error log at error level and announced on the `wp_mail_failed` action.
 
+## What do visitors see when an email fails?
+
+A generic message with a reference, if their form shows anything at all. Microsoft's error names your
+tenant, your application and your mailbox, so since 0.1.3 it is shown only to an administrator who
+presses **Send test email**. The PHP error log has the error codes under the same reference:
+[how to look one up](INSTALL.md#looking-up-a-reference).
+
+On Multisite, an administrator of a single site sees the full error only when that site's own
+settings supply every value. If any of it comes from `wp-config.php`, they get the reference, and the
+super administrator sees the error.
+
+## Which PHP and WordPress versions do I need?
+
+PHP 8.3 and WordPress 6.9, or later. On an older PHP the plugin does not run: administrators see a
+notice, and WordPress sends email with its own mailer. **Tools → Site Health** tells you when your PHP
+may lack the security fixes of November 2026 (older than 8.3.37, 8.4.28 or 8.5.13).
+
+## Do embedded images work?
+
+Not yet. WordPress 6.9 added an `embeds` argument to `wp_mail()`. Missivus sends the email without
+those images and writes a warning to the log. Images that an email links to by URL are not affected.
+
 ## Which emails go through Missivus? Do contact-form plugins work?
 
 Anything that calls `wp_mail()` — which is password resets, new-user emails, comment notifications,
@@ -143,8 +165,8 @@ The common ones, in full in the [installation guide's troubleshooting table](INS
 | `MailboxNotEnabledForRESTAPI` | The sender address is not a real Exchange Online mailbox |
 | "mailbox is either inactive, soft-deleted…" | The mailbox has not finished provisioning — wait and retry |
 
-Secrets are redacted before anything is logged or shown, so you can paste these errors into an issue
-safely — but do check them over first.
+Secrets are redacted before anything is logged or shown. The result of a test email still names your
+tenant, application and mailbox, so remove those before you paste it into an issue.
 
 ## Does it work on multisite?
 

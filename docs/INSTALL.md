@@ -348,8 +348,8 @@ from the UI, and is never written to WordPress's database.
 
 Application-only sending can only send as the shared mailbox, so Missivus forces that From address
 regardless of what a plugin or theme asked for — the requested address is preserved as Reply-To,
-and a warning naming both addresses goes to the log. To keep the log quiet, make your site's From
-address the shared mailbox: set **Settings → General → Administration Email Address** to it, or if
+and a warning naming the requested address's domain goes to the log. To keep the log quiet, make
+your site's From address the shared mailbox: set **Settings → General → Administration Email Address** to it, or if
 something on your site uses the `wp_mail_from` filter, point that at the mailbox.
 
 ---
@@ -387,9 +387,19 @@ As a second, independent check, log out and use **Lost your password?**. That ex
 | Emails still arrive from the old route, no error | Missivus is switched off, so WordPress used its own mailer | Tick **Send email through Microsoft Graph** and save |
 | The **Send test email** button is greyed out | The saved settings are incomplete, or Missivus is switched off | Read the note under the button — it names what is missing. Fill it in and click **Save Changes** |
 
-Missivus writes every failure to the PHP error log at error level, prefixed `[missivus]`, and fires
-the standard `wp_mail_failed` action with the full (redacted) Microsoft error attached, so logging
-plugins pick it up too. Secrets are redacted before anything is logged.
+### Looking up a reference
+
+When a send fails, visitors, users and other plugins get only this: *The email could not be sent. An
+administrator can find the details in the PHP error log (reference: 1a2b3c4d).* Search the PHP error
+log (`wp-content/debug.log` if you use `WP_DEBUG_LOG`) for the reference:
+
+```
+[missivus] error: Missivus: sending over Microsoft Graph failed (reference: 1a2b3c4d; HTTP 401; invalid_client; AADSTS7000215): Missivus: Microsoft rejected the token request
+```
+
+The codes are the ones in the table above. The line leaves out Microsoft's own text, your tenant and
+application IDs and the mailbox, because `debug.log` can be downloaded by anybody on many servers.
+For Microsoft's full answer, press **Send test email**.
 
 If Entra rejects the certificate assertion with a signature error and you have checked everything
 above, add `define( 'MISSIVUS_CERTIFICATE_ALGORITHM', 'RS256' );` to `wp-config.php`. Missivus

@@ -1,6 +1,6 @@
 # Missivus — security review
 
-The standing security document for Missivus for WordPress v0.1.1.
+The standing security document for Missivus for WordPress v0.1.3.
 
 Two halves. The first is inherited: the Microsoft Graph transport under
 `src/Vendor/Solvetus/Missivus/` is vendored **byte-for-byte unchanged** from
@@ -24,6 +24,8 @@ Nothing in this document contains a credential.
 | 2 | A mid-upload failure cannot leak the pre-authenticated upload URL | **Enforced** *(inherited)* |
 | 3 | Secret redaction in logs and exceptions | **Enforced** *(inherited)*, tested here too |
 | 3a | Endpoint override URLs never reach an error, the log, or the admin screen | **Fixed in 0.1.1** *(inherited)* |
+| 3b | Microsoft's error text reaches nobody but the administrator running a test | **Fixed in 0.1.3** |
+| 3c | Redirects are not followed with credentials | **Fixed in 0.1.3** |
 | 4 | Secrets in HTML source, page output, or the browser | **Verified clean** |
 | 5 | Capability and nonce on the test-email endpoint | **Verified** |
 | 6 | Input validation on every setting | **Enforced** |
@@ -97,6 +99,46 @@ Three layers now, none relying on the other two:
 failure path, asserting the credential appears in neither the log, the `wp_mail_failed` payload, nor
 the admin notice — and that no HTTP request was built at all.
 
+### 3b. A failed send tells the public nothing
+
+Redacted is not the same as public. Until 0.1.3 the message and data of `wp_mail_failed` held
+Microsoft's whole answer, without secrets but with the tenant ID, the application ID and the mailbox.
+Form plugins may show that message to visitors. WooCommerce 10.9 and later copies it into its log and
+into order notes, which shop managers can read.
+
+Everything that goes wrong during delivery, including an error in another plugin's filter, is now
+caught in `Mailer::handle()` and split three ways:
+
+| Where | What |
+| --- | --- |
+| `wp_mail_failed`, and so every other plugin | A generic message with a reference; the caller's own `wp_mail()` arguments, as in core; `missivus_reference` |
+| The PHP error log | One line, written as if the log were public |
+| The result of **Send test email** | Microsoft's full answer, secrets redacted. Shown in that response and stored nowhere |
+
+A log line can contain: the reference, the HTTP status, the OAuth or Graph error code, the AADSTS
+code, the step that failed, a local cURL error (host and port), the certificate path, a draft ID, an
+attachment's position and file type, the domain of a requested From address, the name of a dropped
+header, and for an unexpected error its class, file name and line. It never contains Microsoft's
+response, the tenant ID, the application ID, the sender mailbox, a secret, a token, an upload URL, an
+attachment's name or path, or a stack trace.
+
+An exception thrown by a *listener* of `wp_mail_failed` or `wp_mail_succeeded` is not caught, as in
+core. It has seen only the public message.
+
+`tests/gate/` proves this on a real WordPress with WooCommerce, with canaries in the secret, in
+Microsoft's error text and in an attachment name. It fails on 0.1.2.
+
+**Data written by older versions is not cleaned up.** WooCommerce logs, order notes, `debug.log` and
+the records of mail-logging plugins may still hold the old text.
+
+### 3c. Redirects are not followed
+
+`Adapter\HttpClient` used WordPress's default of following up to five redirects. WordPress repeats
+the request's headers and body to the new host, so a redirect from the token endpoint would have
+passed on the client secret, and one from Graph the access token. Microsoft's endpoints do not
+redirect these requests, and they are only ever contacted over verified TLS, so this needed a
+compromised or misconfigured endpoint or proxy. A redirect is now a failed send.
+
 ---
 
 ## The WordPress surface
@@ -114,16 +156,17 @@ echo one either.
 
 ### 5. The test-email endpoint
 
-`admin_post_missivus_send_test`, in order: `current_user_can( 'manage_options' )` (wp_die 403
+A POST to the settings page itself, in order: `current_user_can( 'manage_options' )` (wp_die 403
 otherwise), `check_admin_referer()` (nonce), `is_email()` on the recipient. The recipient travels
-in the POST body; the result is stashed in a 60-second per-user transient and rendered — escaped —
-after a redirect, so the error body never rides in a URL. The settings page itself is registered
-with the `manage_options` capability, and WordPress's own admin-post plumbing means an
-unauthenticated request never reaches the handler (`admin_post_nopriv_…` is deliberately not
-registered).
+in the POST body; the result is rendered — escaped — in the same response, so the error body never
+rides in a URL and is never stored. The settings page is registered with the `manage_options`
+capability, so WordPress turns everybody else away before the handler runs.
 
 The Graph error body is deliberately shown to the operator — it is the single most useful thing for
 diagnosing a broken app registration — and only from behind that capability check, redacted first.
+On Multisite, a subsite administrator sees it only when their own site's settings supply every value.
+When any `MISSIVUS_*` constant is in play, the configuration is the network operator's: the subsite
+administrator gets the reference, and a super administrator the full error.
 
 ### 6. Input validation
 
@@ -149,7 +192,8 @@ submission cannot copy a wp-config-managed secret into `wp_options`
 ### 8. The access token is cached in a transient
 
 The bearer token lives in a WordPress transient — the options table, or the object cache if the
-site has one. Anyone who can read that store can send as the shared mailbox until the token
+site has one. WordPress's own `/wp-admin/options.php` also lists it to administrators when there is no
+object cache. Anyone who can read that store can send as the shared mailbox until the token
 expires. Not fixed, deliberately: the alternatives are no cache at all (a token round-trip to
 Microsoft on every single email) or inventing at-rest encryption whose key would live next to the
 data. The mitigations are real: the token lives at most 55 minutes, it is scoped by the Exchange

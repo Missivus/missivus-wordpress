@@ -8,10 +8,48 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 
 ## [0.1.3] — 2026-12-08
 
+### Security
+
+- **Microsoft's error text no longer reaches visitors, other plugins or the log.** The message and
+  data of `wp_mail_failed` held the full answer, with the tenant ID, the application ID and the
+  mailbox. Form plugins can show it, and WooCommerce 10.9+ copies it into its log and order notes.
+  The hook now gets a generic message with a reference. The log gets one line with that reference,
+  the HTTP status and Microsoft's error codes. Only **Send test email** shows the full answer, and
+  it is no longer stored in a transient. Finding 3b in [docs/SECURITY.md](docs/SECURITY.md).
+- The log no longer names the tenant, the application, the sender mailbox, a visitor's address, or an
+  attachment's name or path.
+- Redirects are no longer followed. WordPress would have repeated the client secret or the access
+  token to the new host. Finding 3c.
+- Any `Throwable` during delivery is a failed send, not a fatal error.
+- Multisite: a subsite administrator no longer sees error detail that comes from the network's
+  `wp-config.php`.
+- From the transport: error bodies are redacted before they are shortened, so no part of a secret can
+  be left over.
+
 ### Changed
 
+- **Requires PHP 8.3** (was 7.2) **and WordPress 6.9** (was 5.7). WordPress 5.7 does not support
+  PHP 8.3; 6.9 is the first version that supports PHP 8.3, 8.4 and 8.5. On an older PHP the plugin
+  stays inactive, shows administrators a notice, and leaves `wp_mail()` alone.
+- **`wp_mail_failed` data:** `graph_status` and `graph_body` are gone; `missivus_reference` is new.
+- The vendored transport is resynced from
+  [missivus-matomo](https://github.com/Solvetus/missivus-matomo) **v0.1.7**, byte for byte.
 - The repository moved to the Missivus GitHub organisation; links updated (the old address redirects).
-- ci: the release workflow now creates the Release with GitHub's own gh CLI instead of the third-party softprops/action-gh-release (supply-chain hardening). No change to the plugin.
+- ci: the release workflow creates the Release with GitHub's own gh CLI instead of the third-party
+  softprops/action-gh-release (supply-chain hardening).
+
+### Fixed
+
+- Microsoft's AADSTS code is no longer masked in the error link of a test result.
+
+### Added
+
+- Site Health warns when PHP is older than 8.3.37, 8.4.28 or 8.5.13.
+- A warning in the log when `wp_mail()` was given `embeds` (WordPress 6.9). They are not supported yet;
+  the rest of the email is sent.
+- `tools/vendor-manifest.txt` and `tools/verify-vendor.sh`: where the transport comes from, checked.
+- CI, all in Docker: lint, PHPUnit, WPCS, and a gate that looks for leaked errors on a real WordPress
+  with WooCommerce.
 
 ## [0.1.2] — 2026-08-19
 
