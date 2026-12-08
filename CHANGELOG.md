@@ -6,8 +6,11 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-08
+
 ### Changed
 
+- The repository moved to the Missivus GitHub organisation; links updated (the old address redirects).
 - ci: the release workflow now creates the Release with GitHub's own gh CLI instead of the third-party softprops/action-gh-release (supply-chain hardening). No change to the plugin.
 
 ## [0.1.2] — 2026-08-19
@@ -83,6 +86,7 @@ Initial release.
 - 46 PHPUnit tests against a mocked Graph; PHPCS with WordPress-Coding-Standards clean; the
   official Plugin Check passing; `php -l` clean under PHP 7.2, WordPress's floor.
 
+[0.1.3]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.0

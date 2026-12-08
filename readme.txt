@@ -4,7 +4,7 @@ Tags: email, microsoft 365, graph api, smtp, wp mail
 Requires at least: 5.7
 Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -108,6 +108,9 @@ Bugs and feature requests: [the issue tracker](https://github.com/Missivus/missi
 2. The test-email button, with the exact Microsoft error shown on failure.
 
 == Changelog ==
+
+= 0.1.3 =
+* Maintenance: the repository moved to the Missivus GitHub organisation, so links in the documentation now point there. Release workflow hardened (GitHub-owned tooling only). No code changes.
 
 = 0.1.2 =
 * Docs: corrected the SMTP AUTH retirement timeline to match Microsoft's 2026-01-27 schedule update — the previous wording read as though basic-auth SMTP was already dead rather than being phased out on a schedule. No code changes.
