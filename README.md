@@ -38,8 +38,10 @@ for Applications (recommended), or the legacy application access policy.
 
 ### What it does
 
-- **Everything `wp_mail()` supports:** HTML and plaintext, multiple recipients, Cc, Bcc, Reply-To,
-  and attachments.
+- **What `wp_mail()` is given:** HTML or plain text, several recipients, Cc, Bcc, Reply-To,
+  attachments, and images embedded with the `embeds` argument of WordPress 6.9 (inline under 3 MB
+  each; larger ones go as ordinary attachments). Other headers and `phpmailer_init` changes do not
+  carry over: see the [FAQ](docs/faq.md).
 - **Large attachments.** Files under 3 MB go inline; each attachment of 3 MB or more is uploaded
   through a Graph upload session automatically. There is no setting for it.
 - **Client secret or certificate.** A client secret is the quickest way in and is the default; a
@@ -100,7 +102,7 @@ instructions are in **[docs/INSTALL.md](docs/INSTALL.md)**. In outline:
 
 1. Create an app registration in Microsoft Entra.
 2. Only if you will use the legacy application access policy: grant it the **Mail.Send**
-   application permission — plus **Mail.ReadWrite** if you send attachments over 3 MB — and grant
+   application permission — plus **Mail.ReadWrite** if an email's attachments can add up to 3 MB or more — and grant
    admin consent. With RBAC for Applications (step 5, recommended) skip this: Exchange grants the
    same permissions there, already limited to one mailbox, and a grant in Entra would cancel that
    limit.
@@ -139,6 +141,18 @@ and — if the key is encrypted — `MISSIVUS_CERTIFICATE_PASSPHRASE`.
 Set your site's From address to the same shared mailbox. Application-only sending cannot use any
 other From, so Missivus forces it either way — matching them just keeps a warning out of your log
 (the requested address is preserved as Reply-To when they differ).
+
+## Translations
+
+Since 0.1.5 the plugin package carries no translations: WordPress.org delivers them from
+translate.wordpress.org as language packs. Once Missivus is listed there, WordPress offers those packs
+to every site whose plugin folder is `missivus`, whether it was installed from WordPress.org or from a
+GitHub release. Until then Missivus is in English.
+
+Portuguese, French, Spanish and Italian translations exist in [`languages/`](languages/), and will be
+imported into translate.wordpress.org. To use one now, copy `languages/missivus-<locale>.mo` (for
+example `missivus-fr_FR.mo`) into `wp-content/languages/plugins/`. WordPress looks there first, and a
+plugin update leaves it alone.
 
 ## Security
 

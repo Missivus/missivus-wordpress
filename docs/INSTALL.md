@@ -57,7 +57,7 @@ safe — they are identifiers, not secrets, so a note is fine:
 4. Choose **Application permissions**. This is the important choice — *not* "Delegated permissions".
    Application permissions belong to the app itself, which is why no human ever has to sign in.
 5. In the search box type `Mail.Send`. Tick **Mail.Send**.
-6. **If WordPress will email attachments larger than 3 MB** — big PDF invoices, media files — also
+6. **If an email's attachments can add up to 3 MB or more** — big PDF invoices, media files — also
    search for `Mail.ReadWrite` and tick it. Microsoft requires it for the large-attachment upload
    path: sending a big file means creating a draft first, and `Mail.Send` alone does not allow
    that. If you skip it, ordinary email still works and only oversized attachments fail, with an
@@ -268,7 +268,7 @@ New-ManagementRoleAssignment -App "PASTE-APPLICATION-CLIENT-ID" -Role "Applicati
 Use the mailbox's **primary** address in the filter — the same address you will enter as **Sender
 mailbox** in Part 7.
 
-**If WordPress will email attachments larger than 3 MB**, add the matching role for the draft-and-upload
+**If an email's attachments can add up to 3 MB or more**, add the matching role for the draft-and-upload
 path (see Part 2, step 6 — in Method A you grant it here instead of in Entra):
 
 ```powershell

@@ -75,7 +75,7 @@ There is no setting for this and no way to configure it wrongly.
 Only for that large-attachment path. Creating a draft message and opening an attachment upload
 session are not covered by `Mail.Send`; Microsoft requires `Mail.ReadWrite` for them.
 
-If you never send attachments over 3 MB you can grant `Mail.Send` alone. If you do, and
+If your emails' attachments never reach 3 MB in total, you can grant `Mail.Send` alone. If they do and
 `Mail.ReadWrite` is missing, the failure is loud and names the permission rather than being
 mysterious.
 
@@ -139,8 +139,14 @@ may lack the security fixes of November 2026 (older than 8.3.37, 8.4.28 or 8.5.1
 
 ## Do embedded images work?
 
-Not yet. WordPress 6.9 added an `embeds` argument to `wp_mail()`. Missivus sends the email without
-those images and writes a warning to the log. Images that an email links to by URL are not affected.
+Yes. WordPress 6.9 added an `embeds` argument to `wp_mail()`: files keyed by a Content-ID, which the
+HTML shows with `<img src="cid:…">`. Missivus sends each one to Graph as an inline attachment under
+that Content-ID, and applies the `wp_mail_embed_args` filter as WordPress does.
+
+Two limits. An image that cannot be read is left out with a warning in the log, and the rest of the
+email is sent, as WordPress's own mailer does. (An unreadable *attachment* still fails the send.) And
+an embedded image of 3 MB or more is sent as an ordinary attachment, with a warning: Microsoft takes
+files that size in a separate upload, and Missivus cannot place those inline yet.
 
 ## Which emails go through Missivus? Do contact-form plugins work?
 
@@ -154,9 +160,11 @@ leaves its answer alone rather than double-sending. Run one mailer plugin at a t
 ## Headers my plugin sets — Cc, Bcc, Reply-To, HTML — do they survive?
 
 Yes: From (display name kept, address forced), Reply-To, Cc, Bcc and Content-Type (HTML or plain
-text) are all carried over. Other custom headers (`X-…`) are not — Graph's `sendMail` does not
-accept arbitrary headers — and each dropped header is named in a log line rather than silently
-vanishing.
+text) are all carried over. Missivus carries no other header (`List-Unsubscribe`, `X-…`); each one
+it drops is named in a log line rather than silently vanishing.
+
+WordPress's PHPMailer is not used at all, so whatever a plugin changes in the `phpmailer_init`
+action — a plain-text alternative body, DKIM, its own SMTP server — has no effect.
 
 ## I got an error code from Microsoft. What does it mean?
 

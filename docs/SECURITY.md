@@ -1,6 +1,6 @@
 # Missivus — security review
 
-The standing security document for Missivus for WordPress v0.1.4.
+The standing security document for Missivus for WordPress v0.1.5.
 
 Two halves. The first is inherited: the Microsoft Graph transport under
 `src/Vendor/Solvetus/Missivus/` is vendored **byte-for-byte unchanged** from
@@ -118,11 +118,18 @@ caught in `Mailer::handle()` and split three ways:
 | The result of **Send test email** | Microsoft's full answer, secrets redacted. Shown in that response and stored nowhere |
 
 A log line can contain: the reference, the HTTP status, the OAuth or Graph error code, the AADSTS
-code, the step that failed, a local cURL error (host and port), the certificate path, a draft ID, an
-attachment's position and file type, the domain of a requested From address, the name of a dropped
-header, and for an unexpected error its class, file name and line. It never contains Microsoft's
-response, the tenant ID, the application ID, the sender mailbox, a secret, a token, an upload URL, an
-attachment's name or path, or a stack trace.
+code, the step that failed, a local cURL error (host and port), the certificate path, a draft ID, the
+position and file type of an attachment or an embedded image, the domain of a requested From address,
+the name of a dropped header, and for an unexpected error its class, file name and line. It never
+contains Microsoft's response, the tenant ID, the application ID, the sender mailbox, a secret, a
+token, an upload URL, the name or path of an attachment or an embedded image, an image's Content-ID,
+or a stack trace.
+
+Embedded images (`embeds`, WordPress 6.9) are sent to Graph like attachments, inline under their
+Content-ID. Two of their outcomes are warnings, not failures: an image that cannot be read is skipped,
+as WordPress's own mailer does, and one of 3 MB or more is sent as an ordinary attachment. Each warning
+names the image by position and file type only (`EmbedsTest`, and the gate's "Embedded images"
+section).
 
 An exception thrown by a *listener* of `wp_mail_failed` or `wp_mail_succeeded` is not caught, as in
 core. It has seen only the public message.
