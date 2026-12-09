@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Italian\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T18:49:31+00:00\n"
+"PO-Revision-Date: 2026-12-09T07:59:13+00:00\n"
 "POT-Creation-Date: 2026-08-17T22:35:32+00:00\n"
 "Project-Id-Version: Missivus 0.1.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/missivus\n"
@@ -23,13 +23,14 @@ msgstr "Missivus"
 
 #. Plugin URI of the plugin
 #: missivus.php:10
-msgid "https://missivus.com"
-msgstr "https://missivus.com"
+msgid "https://missivus.com/en/wordpress"
+msgstr "https://missivus.com/en/wordpress"
 
 #. Description of the plugin
 #: missivus.php:11
-msgid "Send all WordPress email through Microsoft 365 via the Graph API — application permissions and a shared mailbox; no SMTP, no user login, no paid add-on."
-msgstr "Invia tutta la posta di WordPress tramite Microsoft 365 con l’API Graph — permessi applicativi e una casella condivisa; niente SMTP, nessun accesso utente, nessun componente a pagamento."
+#: src/Admin/SettingsPage.php:103
+msgid "Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login."
+msgstr "Invia la posta di WordPress tramite Microsoft 365 da una sola casella condivisa, con l’API Microsoft Graph. Niente SMTP e nessun accesso utente."
 
 #. Author of the plugin
 #: missivus.php:15
@@ -51,150 +52,150 @@ msgstr "Missivus non è in funzione: richiede PHP 8.3 o successivo e questo sito
 msgid "You do not have permission to manage Missivus."
 msgstr "Non hai i permessi per gestire Missivus."
 
-#: src/Admin/SettingsPage.php:103
-msgid "Send all WordPress email through Microsoft 365 via the Graph API — application permissions and one shared mailbox. No SMTP, no user login."
-msgstr "Invia tutta la posta di WordPress tramite Microsoft 365 con l’API Graph — permessi applicativi e una sola casella condivisa. Niente SMTP, nessun accesso utente."
-
-#: src/Admin/SettingsPage.php:112
+#: src/Admin/SettingsPage.php:111
 msgid "Send email through Microsoft Graph"
 msgstr "Invia la posta tramite Microsoft Graph"
 
-#: src/Admin/SettingsPage.php:112
+#: src/Admin/SettingsPage.php:111
 msgid "The master switch. Off means WordPress keeps using its own mailer, untouched."
 msgstr "L’interruttore principale. Se disattivato, WordPress continua a usare il proprio sistema di invio, invariato."
 
-#: src/Admin/SettingsPage.php:113
+#: src/Admin/SettingsPage.php:112
 msgid "Directory (tenant) ID"
 msgstr "ID della directory (tenant)"
 
-#: src/Admin/SettingsPage.php:113
+#: src/Admin/SettingsPage.php:112
 msgid "From your app registration’s Overview page in Microsoft Entra."
 msgstr "Dalla pagina Panoramica della registrazione dell’app in Microsoft Entra."
 
-#: src/Admin/SettingsPage.php:114
+#: src/Admin/SettingsPage.php:113
 msgid "Application (client) ID"
 msgstr "ID applicazione (client)"
 
-#: src/Admin/SettingsPage.php:114
+#: src/Admin/SettingsPage.php:113
 msgid "From the same Overview page."
 msgstr "Dalla stessa pagina Panoramica."
 
-#: src/Admin/SettingsPage.php:116
+#: src/Admin/SettingsPage.php:115
 #: src/Settings.php:334
 msgid "Client secret"
 msgstr "Segreto client"
 
-#: src/Admin/SettingsPage.php:116
+#: src/Admin/SettingsPage.php:115
 msgid "The secret Value from Certificates & secrets — not the Secret ID. Write-only: it is never shown again here."
 msgstr "Il Valore del segreto in Certificati e segreti — non l’ID del segreto. Sola scrittura: non viene mai più mostrato qui."
 
-#: src/Admin/SettingsPage.php:117
+#: src/Admin/SettingsPage.php:116
 msgid "Certificate path"
 msgstr "Percorso del certificato"
 
-#: src/Admin/SettingsPage.php:117
+#: src/Admin/SettingsPage.php:116
 msgid "Absolute path to a PEM holding the private key and the certificate. Only used when the method is Certificate."
 msgstr "Percorso assoluto di un PEM con la chiave privata e il certificato. Usato solo quando il metodo è Certificato."
 
-#: src/Admin/SettingsPage.php:118
+#: src/Admin/SettingsPage.php:117
 #: src/Settings.php:335
 msgid "Certificate passphrase"
 msgstr "Passphrase del certificato"
 
-#: src/Admin/SettingsPage.php:118
+#: src/Admin/SettingsPage.php:117
 msgid "Only if the key is encrypted. Write-only."
 msgstr "Solo se la chiave è cifrata. Sola scrittura."
 
-#: src/Admin/SettingsPage.php:119
+#: src/Admin/SettingsPage.php:118
 msgid "Sender mailbox"
 msgstr "Casella mittente"
 
-#: src/Admin/SettingsPage.php:119
+#: src/Admin/SettingsPage.php:118
 msgid "The shared mailbox every email is sent as. Application-only Graph cannot send as anything else, so this always wins over a From header."
 msgstr "La casella condivisa da cui viene inviata tutta la posta. Graph in modalità applicazione non può inviare come nient’altro, quindi questa vince sempre su un’intestazione From."
 
-#: src/Admin/SettingsPage.php:120
+#: src/Admin/SettingsPage.php:119
 msgid "Save sent email to the mailbox’s Sent Items"
 msgstr "Salva la posta inviata nella Posta inviata della casella"
 
-#: src/Admin/SettingsPage.php:120
+#: src/Admin/SettingsPage.php:119
 msgid "Keeps an audit trail in the shared mailbox."
 msgstr "Mantiene una traccia di controllo nella casella condivisa."
 
-#: src/Admin/SettingsPage.php:121
+#: src/Admin/SettingsPage.php:120
 msgid "Fall back to the WordPress mailer when Graph fails"
 msgstr "Ripiega sul sistema di invio di WordPress quando Graph fallisce"
 
-#: src/Admin/SettingsPage.php:121
+#: src/Admin/SettingsPage.php:120
 msgid "Off by default, deliberately: a failure you can see beats an email that quietly goes out some other way. Every failure is logged either way."
 msgstr "Disattivato per impostazione predefinita, deliberatamente: un errore visibile vale più di un’e-mail che parte in silenzio per un’altra via. Ogni errore viene comunque registrato."
 
-#: src/Admin/SettingsPage.php:129
+#: src/Admin/SettingsPage.php:128
 msgid "Send a test email"
 msgstr "Invia un’e-mail di prova"
 
-#: src/Admin/SettingsPage.php:134
+#: src/Admin/SettingsPage.php:133
 msgid "External services"
 msgstr "Servizi esterni"
 
+#: src/Admin/SettingsPage.php:135
+msgid "Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off."
+msgstr "Missivus contatta Microsoft solo quando invia posta. login.microsoftonline.com riceve l’ID della directory, l’ID dell’applicazione e la credenziale (il segreto client, o un token firmato con il tuo certificato), e restituisce un token di accesso. graph.microsoft.com riceve l’e-mail: contenuto, destinatari e allegati. outlook.office.com riceve il contenuto di ogni allegato di 3 MB o più, che Microsoft richiede di caricare a parte. Niente viene inviato finché il plugin è disattivato."
+
 #: src/Admin/SettingsPage.php:136
-msgid "This plugin talks to two Microsoft endpoints, and only when it sends email: login.microsoftonline.com, to obtain an access token (your Directory ID, Application ID and credential are sent there), and graph.microsoft.com, to send the message (the email’s content, recipients and attachments are sent there). Nothing else leaves your site, and nothing is sent anywhere while the plugin is switched off."
-msgstr "Questo plugin comunica con due endpoint Microsoft, e solo quando invia posta: login.microsoftonline.com, per ottenere un token di accesso (vi vengono inviati l’ID della directory, l’ID dell’applicazione e la credenziale), e graph.microsoft.com, per inviare il messaggio (vi vengono inviati il contenuto dell’e-mail, i destinatari e gli allegati). Nient’altro lascia il tuo sito, e niente viene inviato da nessuna parte finché il plugin è disattivato."
+msgid "Microsoft’s terms"
+msgstr "Condizioni di Microsoft"
 
-#: src/Admin/SettingsPage.php:137
-msgid "Microsoft’s privacy terms"
-msgstr "Termini sulla privacy di Microsoft"
+#: src/Admin/SettingsPage.php:138
+msgid "Microsoft’s privacy statement"
+msgstr "Informativa sulla privacy di Microsoft"
 
-#: src/Admin/SettingsPage.php:141
+#: src/Admin/SettingsPage.php:142
 msgid "Missivus is free and open source. If you would rather not do the Entra and Exchange setup yourself, Solvetus offers paid installation and support."
 msgstr "Missivus è gratuito e open source. Se preferisci non occuparti della configurazione di Entra ed Exchange, Solvetus offre installazione e supporto a pagamento."
 
-#: src/Admin/SettingsPage.php:161
+#: src/Admin/SettingsPage.php:162
 msgid "the configuration is incomplete; ask your network administrator"
 msgstr "la configurazione è incompleta; contatta l’amministratore della rete"
 
-#: src/Admin/SettingsPage.php:169
+#: src/Admin/SettingsPage.php:170
 msgid "Recipient"
 msgstr "Destinatario"
 
-#: src/Admin/SettingsPage.php:171
+#: src/Admin/SettingsPage.php:172
 msgid "Send test email"
 msgstr "Invia e-mail di prova"
 
 #. translators: %s: the reason the test cannot run yet, e.g. "missing sender mailbox".
-#: src/Admin/SettingsPage.php:178
+#: src/Admin/SettingsPage.php:179
 #, php-format
 msgid "The test sends with the saved settings, and they cannot send yet: %s. Fill in the missing part and click Save Changes first."
 msgstr "La prova invia con le impostazioni salvate, che non possono ancora inviare: %s. Compila la parte mancante e fai prima clic su Salva le modifiche."
 
-#: src/Admin/SettingsPage.php:184
+#: src/Admin/SettingsPage.php:185
 msgid "Sends one message through Microsoft Graph with the saved settings — the fallback is never used for a test. Failures show the exact error Microsoft returned."
 msgstr "Invia un messaggio tramite Microsoft Graph con le impostazioni salvate — il ripiego non viene mai usato per una prova. Gli errori mostrano l’errore esatto restituito da Microsoft."
 
-#: src/Admin/SettingsPage.php:228
-#: src/Admin/SettingsPage.php:257
-#: src/Admin/SettingsPage.php:283
+#: src/Admin/SettingsPage.php:229
+#: src/Admin/SettingsPage.php:258
+#: src/Admin/SettingsPage.php:284
 msgid "Defined in wp-config.php"
 msgstr "Definito in wp-config.php"
 
-#: src/Admin/SettingsPage.php:260
+#: src/Admin/SettingsPage.php:261
 msgid "Saved — enter a new value to replace it"
 msgstr "Salvato — inserisci un nuovo valore per sostituirlo"
 
-#: src/Admin/SettingsPage.php:280
+#: src/Admin/SettingsPage.php:281
 msgid "Authentication method"
 msgstr "Metodo di autenticazione"
 
-#: src/Admin/SettingsPage.php:289
+#: src/Admin/SettingsPage.php:290
 msgid "Client secret (start here — two clicks in Entra)"
 msgstr "Segreto client (inizia qui — due clic in Entra)"
 
-#: src/Admin/SettingsPage.php:294
+#: src/Admin/SettingsPage.php:295
 msgid "Certificate (optional hardening — the credential never travels in a request body)"
 msgstr "Certificato (irrobustimento facoltativo — la credenziale non viaggia mai nel corpo di una richiesta)"
 
 #. translators: %s: a wp-config.php constant name, e.g. MISSIVUS_TENANT_ID.
-#: src/Admin/SettingsPage.php:337
+#: src/Admin/SettingsPage.php:338
 #, php-format
 msgid "This value comes from the %s constant in wp-config.php and cannot be edited here."
 msgstr "Questo valore proviene dalla costante %s in wp-config.php e non può essere modificato qui."
@@ -203,12 +204,12 @@ msgstr "Questo valore proviene dalla costante %s in wp-config.php e non può ess
 msgid "You do not have permission to send a Missivus test email."
 msgstr "Non hai i permessi per inviare un’e-mail di prova di Missivus."
 
-#: src/Admin/TestEmail.php:82
+#: src/Admin/TestEmail.php:83
 msgid "That is not a valid email address."
 msgstr "Questo non è un indirizzo e-mail valido."
 
 #. translators: %s: the recipient email address.
-#: src/Admin/TestEmail.php:94
+#: src/Admin/TestEmail.php:95
 #, php-format
 msgid "Test email sent to %s. Microsoft accepted it — check the inbox to confirm delivery."
 msgstr "E-mail di prova inviata a %s. Microsoft l’ha accettata — controlla la casella di posta per confermare la consegna."

@@ -7,8 +7,8 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  *
  * Plugin Name:       Missivus
- * Plugin URI:        https://missivus.com
- * Description:       Send all WordPress email through Microsoft 365 via the Graph API — application permissions and a shared mailbox; no SMTP, no user login, no paid add-on.
+ * Plugin URI:        https://missivus.com/en/wordpress
+ * Description:       Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login.
  * Version:           0.1.3
  * Requires at least: 6.9
  * Requires PHP:      8.3

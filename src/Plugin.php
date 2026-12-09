@@ -29,7 +29,6 @@ class Plugin {
 		// The seam: wp_mail() short-circuits on a non-null return from this filter (WP >= 5.7).
 		add_filter( 'pre_wp_mail', array( $mailer, 'handle' ), 10, 2 );
 
-		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
 		add_filter( 'site_status_tests', array( SiteHealth::class, 'add_test' ) );
 
 		if ( is_admin() ) {
@@ -38,19 +37,5 @@ class Plugin {
 			add_action( 'admin_menu', array( $page, 'add_menu' ) );
 			add_action( 'admin_init', array( $page, 'register_settings' ) );
 		}
-	}
-
-	/**
-	 * Loads the shipped translations, for installs that never touch translate.wordpress.org.
-	 *
-	 * @return void
-	 */
-	public static function load_textdomain() {
-		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- the shipped .mo files in /languages must load on installs that never touch wordpress.org.
-		load_plugin_textdomain(
-			'missivus',
-			false,
-			dirname( plugin_basename( MISSIVUS_PLUGIN_FILE ) ) . '/languages'
-		);
 	}
 }

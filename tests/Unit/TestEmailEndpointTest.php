@@ -72,6 +72,19 @@ class TestEmailEndpointTest extends MissivusTestCase {
 		$this->assertSame( array(), $this->http->requests );
 	}
 
+	public function testAnArrayRecipientIsRejected() {
+		$this->configure();
+		$_POST['missivus_test_recipient'] = array( 'inbox@example.test' );
+
+		$endpoint = $this->makeEndpoint();
+		$endpoint->handle();
+
+		$result = $endpoint->get_result();
+		$this->assertFalse( $result['ok'] );
+		$this->assertStringContainsString( 'not a valid email address', $result['text'] );
+		$this->assertSame( array(), $this->http->requests );
+	}
+
 	public function testASuccessfulTestReportsThatMicrosoftAccepted() {
 		$this->configure();
 		$_POST['missivus_test_recipient'] = 'owner@example.org';

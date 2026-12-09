@@ -441,6 +441,19 @@ foreach ( array( 'token-401', 'graph-403' ) as $name ) {
 	clean( $page, $secrets, 'the settings page with the credentials in the database' );
 	check( str_contains( notice( $page ), $gate['body'] ), "$name: the administrator's test result is complete" );
 }
+// A settings notice appears once: core's options-head.php prints them on every Settings page.
+list( , $page ) = http( 'administrator', '/wp-admin/options-general.php?page=missivus' );
+$form = substr( $page, 0, (int) strpos( $page, 'name="missivus_send_test"' ) );
+check( 1 === preg_match( '/name="_wpnonce" value="([0-9a-f]+)"/', $form, $nonce ), 'the settings form is on the page' );
+list( $status ) = http( 'administrator', '/wp-admin/options.php', array(
+	'option_page'       => 'missivus',
+	'action'            => 'update',
+	'_wpnonce'          => isset( $nonce[1] ) ? $nonce[1] : '',
+	'_wp_http_referer'  => '/wp-admin/options-general.php?page=missivus',
+	'missivus_settings' => array( 'enabled' => '1', 'client_id' => 'not-a-guid' ),
+) );
+list( , $page ) = http( 'administrator', '/wp-admin/options-general.php?page=missivus&settings-updated=true' );
+check( 302 === $status && 1 === substr_count( $page, 'must be a GUID.' ), 'a settings notice appears once (' . substr_count( $page, 'must be a GUID.' ) . ')' );
 list( , $page ) = http( 'administrator', '/wp-admin/options.php' );
 // Core lists every option here for administrators, the cached token included: docs/SECURITY.md, 8.
 clean( $page, array_diff_key( $secrets, array( 'access token' => 1 ) ), '/wp-admin/options.php' );

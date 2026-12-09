@@ -100,9 +100,8 @@ class SettingsPage {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Missivus', 'missivus' ); ?></h1>
 
-			<p><?php esc_html_e( 'Send all WordPress email through Microsoft 365 via the Graph API — application permissions and one shared mailbox. No SMTP, no user login.', 'missivus' ); ?></p>
+			<p><?php esc_html_e( 'Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login.', 'missivus' ); ?></p>
 
-			<?php settings_errors(); ?>
 			<?php $this->render_test_result(); ?>
 
 			<form method="post" action="options.php">
@@ -133,8 +132,10 @@ class SettingsPage {
 
 			<h2><?php esc_html_e( 'External services', 'missivus' ); ?></h2>
 			<p>
-				<?php esc_html_e( 'This plugin talks to two Microsoft endpoints, and only when it sends email: login.microsoftonline.com, to obtain an access token (your Directory ID, Application ID and credential are sent there), and graph.microsoft.com, to send the message (the email’s content, recipients and attachments are sent there). Nothing else leaves your site, and nothing is sent anywhere while the plugin is switched off.', 'missivus' ); ?>
-				<a href="https://www.microsoft.com/licensing/terms/product/PrivacyandSecurityTerms/all" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Microsoft’s privacy terms', 'missivus' ); ?></a>
+				<?php esc_html_e( 'Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off.', 'missivus' ); ?>
+				<a href="https://learn.microsoft.com/legal/microsoft-apis/terms-of-use" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Microsoft’s terms', 'missivus' ); ?></a>
+				·
+				<a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Microsoft’s privacy statement', 'missivus' ); ?></a>
 			</p>
 
 			<p>
@@ -280,7 +281,7 @@ class SettingsPage {
 			<th scope="row"><?php esc_html_e( 'Authentication method', 'missivus' ); ?></th>
 			<td>
 				<?php if ( $overridden ) : ?>
-					<p><em><?php esc_attr_e( 'Defined in wp-config.php', 'missivus' ); ?></em></p>
+					<p><em><?php esc_html_e( 'Defined in wp-config.php', 'missivus' ); ?></em></p>
 					<p class="description"><?php $this->describe_constant( 'auth_method' ); ?></p>
 				<?php else : ?>
 					<fieldset>

@@ -75,8 +75,9 @@ class TestEmail {
 
 		check_admin_referer( 'missivus_send_test' );
 
-		$raw = isset( $_POST['missivus_test_recipient'] ) ? wp_unslash( $_POST['missivus_test_recipient'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised on the next line; sanitize_email() is the sanitiser.
-		$to  = is_string( $raw ) ? sanitize_email( $raw ) : '';
+		$to = isset( $_POST['missivus_test_recipient'] ) && is_string( $_POST['missivus_test_recipient'] )
+			? sanitize_email( wp_unslash( $_POST['missivus_test_recipient'] ) )
+			: '';
 
 		if ( ! is_email( $to ) ) {
 			$this->finish( false, __( 'That is not a valid email address.', 'missivus' ) );
