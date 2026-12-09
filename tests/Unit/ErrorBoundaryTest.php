@@ -252,28 +252,6 @@ class ErrorBoundaryTest extends MissivusTestCase {
 		$this->assertStringContainsString( 'HTTP 302', $logger->all() );
 	}
 
-	public function testEmbedsAreDroppedWithOneWarningAndTheRestIsSent() {
-		$this->configure();
-
-		foreach ( array(
-			array( array( 'cid-jane' => '/srv/jane-1.png', '/srv/jane-2.png' ), '2 embedded images were dropped; not yet supported' ),
-			array( "/srv/jane-1.png\n", '1 embedded images were dropped; not yet supported' ),
-		) as $case ) {
-			list( $mailer, $http, , $logger ) = $this->makeMailer();
-			$http->queueToken()->queueResponse( 202 );
-
-			$this->assertTrue( $mailer->handle( null, $this->atts( array( 'embeds' => $case[0] ) ) ) );
-			$this->assertCount( 1, $logger->warnings );
-			$this->assertStringContainsString( $case[1], $logger->warnings[0] );
-			$this->assertStringNotContainsString( 'jane', $logger->warnings[0] );
-		}
-
-		list( $mailer, $http, , $logger ) = $this->makeMailer();
-		$http->queueToken()->queueResponse( 202 );
-		$mailer->handle( null, $this->atts( array( 'embeds' => array() ) ) );
-		$this->assertSame( array(), $logger->warnings );
-	}
-
 	public function testOnlyARealHeaderNameIsLogged() {
 		$this->configure();
 		list( $mailer, $http, , $logger ) = $this->makeMailer();

@@ -12,6 +12,7 @@ namespace Missivus;
 use Solvetus\Missivus\Attachment;
 use Solvetus\Missivus\Contract\LoggerInterface;
 use Solvetus\Missivus\Exception\GraphException;
+use Solvetus\Missivus\GraphMailer;
 use Solvetus\Missivus\Message;
 
 /**
@@ -20,7 +21,7 @@ use Solvetus\Missivus\Message;
  * The parsing mirrors wp_mail()'s own (wp-includes/pluggable.php), so behaviour matches what
  * site owners already observe: headers as a string or an array, addresses bare or in
  * `Name <address>` form, comma-separated lists, attachments as paths with an optional filename
- * as the array key.
+ * as the array key, embedded images with their Content-ID as the array key.
  */
 class WpMailParser {
 
@@ -50,9 +51,9 @@ class WpMailParser {
 	/**
 	 * Builds a Message from the pre_wp_mail $atts array.
 	 *
-	 * @param array $atts Keys as compact()ed by wp_mail(): to, subject, message, headers, attachments.
+	 * @param array $atts Keys as compact()ed by wp_mail(): to, subject, message, headers, attachments, embeds.
 	 * @return Message
-	 * @throws GraphException When an attachment path cannot be read.
+	 * @throws GraphException When an attachment path cannot be read. An unreadable embed is skipped.
 	 */
 	public function parse( array $atts ) {
 		$message = new Message();
@@ -122,12 +123,8 @@ class WpMailParser {
 			$message->addAttachment( $attachment );
 		}
 
-		$embeds = isset( $atts['embeds'] ) ? $atts['embeds'] : array();
-		$embeds = is_array( $embeds ) ? $embeds : explode( "\n", trim( (string) $embeds ) );
-		$embeds = count( array_filter( $embeds ) );
-
-		if ( $embeds > 0 ) {
-			$this->logger->warning( 'Missivus: ' . $embeds . ' embedded images were dropped; not yet supported' );
+		foreach ( $this->parse_embeds( isset( $atts['embeds'] ) ? $atts['embeds'] : array() ) as $attachment ) {
+			$message->addAttachment( $attachment );
 		}
 
 		return $message;
@@ -278,8 +275,9 @@ class WpMailParser {
 	 * @param string|array $attachments Newline-separated paths, or an array of paths where a
 	 *                                  string key names the attachment (as wp_mail allows).
 	 * @return Attachment[]
-	 * @throws GraphException When a path cannot be read — the send must fail loudly, exactly as
-	 *                        it would have under PHPMailer.
+	 * @throws GraphException When a path cannot be read. WordPress's own mailer skips such a file
+	 *                        and sends the rest. Missivus fails the send instead: an email that
+	 *                        quietly lost its invoice is worse than one reported as failed.
 	 */
 	private function parse_attachments( $attachments ) {
 		$parsed = array();
@@ -297,6 +295,86 @@ class WpMailParser {
 			$mime     = ! empty( $filetype['type'] ) ? $filetype['type'] : 'application/octet-stream';
 
 			$parsed[] = new Attachment( $attachment['name'], $bytes, $mime );
+		}
+
+		return $parsed;
+	}
+
+	/**
+	 * Reads each embedded image (the embeds argument, WordPress 6.9) into an inline Attachment,
+	 * as wp_mail() would hand it to PHPMailer: the array key is the Content-ID, and the
+	 * wp_mail_embed_args filter may change the path, the Content-ID, the name and the type. The
+	 * encoding and the disposition it carries do not apply: Graph always takes base64, and an
+	 * embedded image is inline.
+	 *
+	 * Two differences from an attachment. An unreadable embed is skipped with a warning, as
+	 * WordPress's own mailer does, so a missing logo never blocks a password reset. And one of
+	 * 3 MB or more goes out as an ordinary attachment: Graph uploads files that size separately,
+	 * and the transport cannot yet give that upload a Content-ID.
+	 *
+	 * @param string|array $embeds Newline-separated paths, or an array of paths keyed by Content-ID.
+	 * @return Attachment[]
+	 */
+	private function parse_embeds( $embeds ) {
+		if ( empty( $embeds ) ) {
+			return array();
+		}
+
+		if ( ! is_array( $embeds ) ) {
+			$embeds = explode( "\n", str_replace( "\r\n", "\n", (string) $embeds ) );
+		}
+
+		$parsed   = array();
+		$position = 0;
+
+		foreach ( $embeds as $key => $path ) {
+			$path = trim( (string) $path );
+
+			if ( '' === $path ) {
+				continue;
+			}
+
+			++$position;
+
+			/** This filter is documented in wp-includes/pluggable.php */
+			$args = apply_filters( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter, applied as wp_mail() itself would.
+				'wp_mail_embed_args',
+				array(
+					'path'        => $path,
+					'cid'         => (string) $key,
+					'name'        => basename( $path ),
+					'encoding'    => 'base64',
+					'type'        => '',
+					'disposition' => 'inline',
+				)
+			);
+
+			$path     = isset( $args['path'] ) ? (string) $args['path'] : '';
+			$name     = isset( $args['name'] ) && '' !== (string) $args['name'] ? (string) $args['name'] : basename( $path );
+			$cid      = isset( $args['cid'] ) ? (string) $args['cid'] : '';
+			$filetype = wp_check_filetype( $name );
+			$label    = 'embed ' . $position . ( empty( $filetype['ext'] ) ? '' : ' (.' . strtolower( $filetype['ext'] ) . ')' );
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file path, not a remote URL; WP_Filesystem is for writes.
+			$bytes = '' !== $path && is_readable( $path ) ? file_get_contents( $path ) : false;
+
+			if ( false === $bytes ) {
+				$this->logger->warning( 'Missivus: ' . $label . ' is not readable and was skipped' );
+				continue;
+			}
+
+			if ( ! empty( $args['type'] ) ) {
+				$mime = (string) $args['type'];
+			} else {
+				$mime = ! empty( $filetype['type'] ) ? $filetype['type'] : 'application/octet-stream';
+			}
+
+			if ( strlen( $bytes ) >= GraphMailer::LARGE_ATTACHMENT_THRESHOLD ) {
+				$this->logger->warning( 'Missivus: ' . $label . ' is 3 MB or larger and was sent as an ordinary attachment; Microsoft Graph cannot place it inline yet' );
+				$cid = '';
+			}
+
+			$parsed[] = new Attachment( $name, $bytes, $mime, $cid );
 		}
 
 		return $parsed;

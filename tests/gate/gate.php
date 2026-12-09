@@ -318,6 +318,27 @@ foreach ( array_merge( array( 'anonymous' ), $roles ) as $who ) {
 check( str_contains( debug_log(), 'uploading attachment 1 (.pdf) failed' ) && str_contains( debug_log(), 'attachment 1 (.pdf) is not readable' ), 'the log refers to an attachment by position and extension' );
 check( str_contains( debug_log(), 'unexpected Error at gate.php' ), 'the log names the class and line of an unexpected error' );
 
+section( 'Embedded images' );
+scenario( 'embed' );
+list( , $text ) = http( 'anonymous', '/?gate=embed' );
+check( str_contains( $text, 'GATE sent=true errors=0' ), 'an email with an embedded image is sent' );
+$sent  = json_decode( (string) @file_get_contents( '/shared/embed-body' ), true );
+$embed = isset( $sent['message']['attachments'][0] ) ? $sent['message']['attachments'][0] : array();
+check( true === ( $embed['isInline'] ?? null ) && 'gatelogo' === ( $embed['contentId'] ?? null ), 'Graph gets it inline, under its Content-ID' );
+check( 'image/png' === ( $embed['contentType'] ?? null ) && $gate['file'] . '.png' === ( $embed['name'] ?? null ), 'with its type and name' );
+check( isset( $embed['contentBytes'] ) && base64_decode( $embed['contentBytes'] ) === "\x89PNG\r\n\x1a\n" . str_repeat( 'gate-embed ', 100 ), 'and its exact bytes' );
+check( str_contains( (string) ( $sent['message']['body']['content'] ?? '' ), 'cid:gatelogo' ) && 'HTML' === ( $sent['message']['body']['contentType'] ?? '' ), 'the HTML body refers to it' );
+scenario( 'ok' );
+list( , $text ) = http( 'anonymous', '/?gate=embed-unreadable' );
+check( str_contains( $text, 'GATE sent=true errors=0' ), 'an unreadable embed does not stop the email' );
+check( str_contains( debug_log(), 'embed 1 (.png) is not readable and was skipped' ), 'the log says so, by position and extension' );
+foreach ( array( 'token-401' => 'embed', 'graph-403' => 'embed', 'upload-500' => 'embed-large' ) as $name => $mode ) {
+	scenario( $name );
+	list( , $text ) = http( 'anonymous', "/?gate=$mode" );
+	leaky( $text, "$name with an embedded image" ); // The file name is checked in debug.log below; wp_mail_failed carries the caller's own arguments, as in core.
+}
+check( str_contains( debug_log(), 'embed 1 (.png) is 3 MB or larger and was sent as an ordinary attachment' ), 'a large embed goes as an attachment, and the log says so' );
+
 section( 'Redirects' );
 check( '' === file_get_contents( '/shared/elsewhere' ), 'the host the redirects point to was never contacted: ' . file_get_contents( '/shared/elsewhere' ) );
 $curl = curl_init( 'https://elsewhere.mock.test/control' );

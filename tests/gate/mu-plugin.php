@@ -27,6 +27,9 @@ function gate_leaky_form( $mode = '' ) {
 	$gate        = json_decode( file_get_contents( '/shared/gate.json' ), true );
 	$errors      = array();
 	$attachments = array();
+	$embeds      = array();
+	$headers     = array( 'From: V <' . $gate['visitor'] . '@visitor.test>' );
+	$body        = 'Hello';
 
 	add_action( 'wp_mail_failed', function ( $error ) use ( &$errors, $mode ) {
 		$errors[] = $error;
@@ -51,12 +54,30 @@ function gate_leaky_form( $mode = '' ) {
 		$attachments = array( '/srv/' . $gate['file'] . '/' . $gate['file'] . '.pdf' );
 	}
 
-	$sent = wp_mail( 'inbox@gate.test', 'Gate', 'Hello', array( 'From: V <' . $gate['visitor'] . '@visitor.test>' ), $attachments );
+	if ( str_starts_with( $mode, 'embed' ) ) {
+		// The file name is a canary: it may reach Graph, never a log or a visitor.
+		$path = get_temp_dir() . $gate['file'] . '.png';
+		file_put_contents( $path, 'embed-large' === $mode ? str_repeat( 'L', 4 * MB_IN_BYTES ) : gate_png() );
+		$embeds    = array( 'gatelogo' => $path );
+		$headers[] = 'Content-Type: text/html; charset=UTF-8';
+		$body      = '<p><img src="cid:gatelogo" alt="Logo"></p>';
+	}
+
+	if ( 'embed-unreadable' === $mode ) {
+		$embeds = array( 'gatelost' => '/srv/' . $gate['file'] . '/' . $gate['file'] . '.png' ) + $embeds;
+	}
+
+	$sent = wp_mail( 'inbox@gate.test', 'Gate', $body, $headers, $attachments, $embeds );
 
 	echo 'GATE sent=' . var_export( $sent, true ) . ' errors=' . count( $errors ) . "\n";
 	foreach ( $errors as $error ) {
 		echo $error->get_error_message() . "\n" . print_r( $error, true );
 	}
+}
+
+/** The bytes of the small embedded image; tests/gate/gate.php compares them with what Graph got. */
+function gate_png() {
+	return "\x89PNG\r\n\x1a\n" . str_repeat( 'gate-embed ', 100 );
 }
 
 function gate_order() {

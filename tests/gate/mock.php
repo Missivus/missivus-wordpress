@@ -109,6 +109,11 @@ while ( true ) {
 
 	file_put_contents( $journal, $request[1] . ' ' . $host . $request[2] . ' ' . strlen( $body ) . "\n", FILE_APPEND );
 
+	// What Graph was given, for the gate to inspect. Only in this scenario: the bodies hold canaries.
+	if ( 'embed' === trim( (string) file_get_contents( '/shared/scenario' ) ) && str_ends_with( $request[2], '/sendMail' ) ) {
+		file_put_contents( '/shared/embed-body', $body );
+	}
+
 	if ( 'down' !== trim( (string) file_get_contents( '/shared/scenario' ) ) ) {
 		list( $status, $headers, $content ) = answer( $gate, $host, $request[2], $body );
 		fwrite( $client, "HTTP/1.1 $status Mock\r\n" . implode( '', array_map( function ( $h ) {
