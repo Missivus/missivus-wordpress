@@ -336,18 +336,17 @@ class WpMailParser {
 
 			++$position;
 
-			/** This filter is documented in wp-includes/pluggable.php */
-			$args = apply_filters( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter, applied as wp_mail() itself would.
-				'wp_mail_embed_args',
-				array(
-					'path'        => $path,
-					'cid'         => (string) $key,
-					'name'        => basename( $path ),
-					'encoding'    => 'base64',
-					'type'        => '',
-					'disposition' => 'inline',
-				)
+			$args = array(
+				'path'        => $path,
+				'cid'         => (string) $key,
+				'name'        => basename( $path ),
+				'encoding'    => 'base64',
+				'type'        => '',
+				'disposition' => 'inline',
 			);
+
+			/** This filter is documented in wp-includes/pluggable.php */
+			$args = apply_filters( 'wp_mail_embed_args', $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter, applied as wp_mail() itself would.
 
 			$path     = isset( $args['path'] ) ? (string) $args['path'] : '';
 			$name     = isset( $args['name'] ) && '' !== (string) $args['name'] ? (string) $args['name'] : basename( $path );
