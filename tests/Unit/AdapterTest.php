@@ -71,4 +71,20 @@ class AdapterTest extends MissivusTestCase {
 		$cache->delete( 'missivus.token.abc' );
 		$this->assertNull( $cache->get( 'missivus.token.abc' ) );
 	}
+
+	public function testTheTokenIsNotStoredAsAPlainString() {
+		$cache = new TokenCache();
+
+		$cache->set( 'missivus.token.abc', 'a-token', 300 );
+
+		// /wp-admin/options.php prints plain-string options and shows arrays as SERIALIZED DATA.
+		$this->assertSame( array( 'token' => 'a-token' ), \WpTestState::$transients['missivus.token.abc']['value'] );
+		$this->assertSame( 'a-token', $cache->get( 'missivus.token.abc' ) );
+	}
+
+	public function testATokenFromAnOlderVersionIsIgnored() {
+		\WpTestState::$transients['missivus.token.abc'] = array( 'value' => 'old', 'ttl' => 300 );
+
+		$this->assertNull( ( new TokenCache() )->get( 'missivus.token.abc' ), '0.1.3 stored the token as a string' );
+	}
 }

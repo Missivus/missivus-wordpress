@@ -248,6 +248,21 @@ if ( 'multisite' === $argv[1] ) {
 
 	clean( debug_log(), $log_private, 'debug.log' );
 	database( $private );
+
+	section( 'Multisite uninstall' );
+	wp( 'site create --slug=third --title=Third --email=owner@gate.test' ); // Missivus never used here.
+	$settings_rows = function () {
+		$rows = 0;
+		foreach ( db()->query( "SHOW TABLES LIKE '%options'" )->fetch_all() as $table ) {
+			$rows += db()->query( "SELECT 1 FROM `$table[0]` WHERE option_name = 'missivus_settings'" )->num_rows;
+		}
+		return $rows;
+	};
+	wp( "option update missivus_settings '{\"enabled\":true}' --format=json" );
+	$before = $settings_rows();
+	wp( 'plugin deactivate missivus', $sub );
+	wp( 'plugin uninstall missivus --deactivate --skip-delete' );
+	check( $before >= 2 && 0 === $settings_rows(), "uninstall leaves no settings on any site ($before before, " . $settings_rows() . ' after)' );
 	finish();
 }
 
@@ -455,8 +470,9 @@ list( $status ) = http( 'administrator', '/wp-admin/options.php', array(
 list( , $page ) = http( 'administrator', '/wp-admin/options-general.php?page=missivus&settings-updated=true' );
 check( 302 === $status && 1 === substr_count( $page, 'must be a GUID.' ), 'a settings notice appears once (' . substr_count( $page, 'must be a GUID.' ) . ')' );
 list( , $page ) = http( 'administrator', '/wp-admin/options.php' );
-// Core lists every option here for administrators, the cached token included: docs/SECURITY.md, 8.
-clean( $page, array_diff_key( $secrets, array( 'access token' => 1 ) ), '/wp-admin/options.php' );
+// Core prints every string option here; the cached token is an array, shown as SERIALIZED DATA: docs/SECURITY.md, 8.
+check( str_contains( $page, 'missivus.token.' ), 'the cached token is listed on /wp-admin/options.php' );
+clean( $page, $secrets, '/wp-admin/options.php' );
 clean( debug_log(), $log_private, 'debug.log' );
 database( $private, 'missivus_settings' );
 

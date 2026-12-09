@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Italian\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-09T07:59:13+00:00\n"
+"PO-Revision-Date: 2026-12-09T08:03:14+00:00\n"
 "POT-Creation-Date: 2026-08-17T22:35:32+00:00\n"
 "Project-Id-Version: Missivus 0.1.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/missivus\n"
@@ -77,7 +77,7 @@ msgid "From the same Overview page."
 msgstr "Dalla stessa pagina Panoramica."
 
 #: src/Admin/SettingsPage.php:115
-#: src/Settings.php:334
+#: src/Settings.php:345
 msgid "Client secret"
 msgstr "Segreto client"
 
@@ -94,7 +94,7 @@ msgid "Absolute path to a PEM holding the private key and the certificate. Only 
 msgstr "Percorso assoluto di un PEM con la chiave privata e il certificato. Usato solo quando il metodo è Certificato."
 
 #: src/Admin/SettingsPage.php:117
-#: src/Settings.php:335
+#: src/Settings.php:346
 msgid "Certificate passphrase"
 msgstr "Passphrase del certificato"
 
@@ -172,30 +172,34 @@ msgstr "La prova invia con le impostazioni salvate, che non possono ancora invia
 msgid "Sends one message through Microsoft Graph with the saved settings — the fallback is never used for a test. Failures show the exact error Microsoft returned."
 msgstr "Invia un messaggio tramite Microsoft Graph con le impostazioni salvate — il ripiego non viene mai usato per una prova. Gli errori mostrano l’errore esatto restituito da Microsoft."
 
-#: src/Admin/SettingsPage.php:229
-#: src/Admin/SettingsPage.php:258
-#: src/Admin/SettingsPage.php:284
+#: src/Admin/SettingsPage.php:230
+#: src/Admin/SettingsPage.php:262
+#: src/Admin/SettingsPage.php:288
 msgid "Defined in wp-config.php"
 msgstr "Definito in wp-config.php"
 
-#: src/Admin/SettingsPage.php:261
+#: src/Admin/SettingsPage.php:234
+msgid "Only a network administrator can change this path."
+msgstr "Solo un amministratore del network può modificare questo percorso."
+
+#: src/Admin/SettingsPage.php:265
 msgid "Saved — enter a new value to replace it"
 msgstr "Salvato — inserisci un nuovo valore per sostituirlo"
 
-#: src/Admin/SettingsPage.php:281
+#: src/Admin/SettingsPage.php:285
 msgid "Authentication method"
 msgstr "Metodo di autenticazione"
 
-#: src/Admin/SettingsPage.php:290
+#: src/Admin/SettingsPage.php:294
 msgid "Client secret (start here — two clicks in Entra)"
 msgstr "Segreto client (inizia qui — due clic in Entra)"
 
-#: src/Admin/SettingsPage.php:295
+#: src/Admin/SettingsPage.php:299
 msgid "Certificate (optional hardening — the credential never travels in a request body)"
 msgstr "Certificato (irrobustimento facoltativo — la credenziale non viaggia mai nel corpo di una richiesta)"
 
 #. translators: %s: a wp-config.php constant name, e.g. MISSIVUS_TENANT_ID.
-#: src/Admin/SettingsPage.php:338
+#: src/Admin/SettingsPage.php:342
 #, php-format
 msgid "This value comes from the %s constant in wp-config.php and cannot be edited here."
 msgstr "Questo valore proviene dalla costante %s in wp-config.php e non può essere modificato qui."
@@ -230,24 +234,24 @@ msgstr "Missivus è disattivato nelle impostazioni"
 msgid "Missivus is not configured: missing sender mailbox"
 msgstr "Missivus non è configurato: manca la casella mittente"
 
-#: src/Settings.php:346
+#: src/Settings.php:357
 msgid "The certificate path must be an absolute filesystem path."
 msgstr "Il percorso del certificato deve essere un percorso assoluto del file system."
 
-#: src/Settings.php:362
+#: src/Settings.php:373
 msgid "The sender mailbox must be an email address."
 msgstr "La casella mittente deve essere un indirizzo e-mail."
 
-#: src/Settings.php:405
+#: src/Settings.php:416
 msgid "The Directory (tenant) ID must be a GUID, or a domain like contoso.onmicrosoft.com."
 msgstr "L’ID della directory (tenant) deve essere un GUID, o un dominio come contoso.onmicrosoft.com."
 
-#: src/Settings.php:406
+#: src/Settings.php:417
 msgid "The Application (client) ID must be a GUID."
 msgstr "L’ID applicazione (client) deve essere un GUID."
 
 #. translators: %s: field label, e.g. "Client secret".
-#: src/Settings.php:446
+#: src/Settings.php:457
 #, php-format
 msgid "%s not saved: it contains whitespace or control characters, which is always a copy-paste accident."
 msgstr "%s non salvato: contiene spazi o caratteri di controllo, il che è sempre un incidente di copia-incolla."

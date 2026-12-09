@@ -209,7 +209,8 @@ class SettingsPage {
 
 	/**
 	 * One text-ish row. A constant-supplied field is disabled and says where it came from
-	 * instead of showing the value.
+	 * instead of showing the value. On Multisite the certificate path is disabled for a subsite
+	 * administrator, who sees it but cannot change it.
 	 *
 	 * @param string $key         Option key.
 	 * @param string $label       Translated label.
@@ -228,6 +229,9 @@ class SettingsPage {
 				<?php if ( $overridden ) : ?>
 					<input type="text" id="<?php echo esc_attr( $field_id ); ?>" class="regular-text" disabled="disabled" value="" placeholder="<?php esc_attr_e( 'Defined in wp-config.php', 'missivus' ); ?>" />
 					<p class="description"><?php $this->describe_constant( $key ); ?></p>
+				<?php elseif ( 'certificate_path' === $key && ! $this->settings->current_user_can_set_certificate_path() ) : ?>
+					<input type="text" id="<?php echo esc_attr( $field_id ); ?>" class="regular-text" disabled="disabled" value="<?php echo esc_attr( (string) $stored[ $key ] ); ?>" />
+					<p class="description"><?php echo esc_html( $description ); ?> <?php esc_html_e( 'Only a network administrator can change this path.', 'missivus' ); ?></p>
 				<?php else : ?>
 					<input type="text" id="<?php echo esc_attr( $field_id ); ?>" name="<?php echo esc_attr( Settings::OPTION . '[' . $key . ']' ); ?>" class="regular-text" value="<?php echo esc_attr( (string) $stored[ $key ] ); ?>" />
 					<p class="description"><?php echo esc_html( $description ); ?></p>

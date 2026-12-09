@@ -180,6 +180,12 @@ on entry. Emptiness is never an error: the master switch is off by default preci
 half-filled settings page is a legitimate state. At the point of use, the tenant ID and sender
 mailbox are additionally `rawurlencode()`d into URL paths by the transport.
 
+On Multisite only a network administrator (`manage_network_options`) can change the certificate
+path. It names a file on a server every site shares: a subsite administrator who could set it might
+point it at another site's key and sign in with it, or use the error messages to learn which files
+exist. For them the field is disabled and a posted value is discarded; the rest of the form saves
+(`SettingsTest::testASubsiteAdministratorCannotChangeTheCertificatePath`).
+
 ### 7. The constants tier keeps secrets out of the database
 
 Any `MISSIVUS_*` constant wins over the stored option, the UI renders the field disabled without
@@ -194,12 +200,14 @@ submission cannot copy a wp-config-managed secret into `wp_options`
 ### 8. The access token is cached in a transient
 
 The bearer token lives in a WordPress transient — the options table, or the object cache if the
-site has one. WordPress's own `/wp-admin/options.php` also lists it to administrators when there is no
-object cache. Anyone who can read that store can send as the shared mailbox until the token
-expires. Not fixed, deliberately: the alternatives are no cache at all (a token round-trip to
+site has one. Since 0.1.4 it is stored as an array (`array( 'token' => … )`), so WordPress's own
+`/wp-admin/options.php`, which prints string options in full, shows it only as "SERIALIZED DATA". That
+hides it from a screen; it is not encryption. A string cached by 0.1.3 is ignored and replaced on the
+next send (`AdapterTest::testATokenFromAnOlderVersionIsIgnored`). Anyone who can read the store
+itself can send as the shared mailbox until the token expires. Not fixed, deliberately: the alternatives are no cache at all (a token round-trip to
 Microsoft on every single email) or inventing at-rest encryption whose key would live next to the
-data. The mitigations are real: the token lives at most 55 minutes, it is scoped by the Exchange
-application access policy to one mailbox, and **anyone who can read wp_options can already read
+data. The mitigations are real: the token lives at most 55 minutes, Exchange Online limits it to
+one mailbox (RBAC for Applications, or the legacy application access policy), and **anyone who can read wp_options can already read
 `wp-config.php`**, which may hold the client secret itself — the token is not the weakest link in
 that scenario.
 
@@ -221,20 +229,27 @@ secret need never touch the database, it takes precedence, and when present the 
 write a secret at all. Certificate authentication — where WordPress stores only a *path* — remains
 the strongest option.
 
+WordPress core announced a Secrets API for 7.2 and withdrew it on 17 November 2026; 7.2 shipped
+without it. When core ships one, Missivus will store the secret and the passphrase through it,
+rather than adding an encryption scheme of its own that the core API would replace.
+
 ---
 
 ## Not in scope, worth stating
 
-- **The Exchange application access policy is what bounds the blast radius.** Every risk above is
-  contained by it: even full compromise of the credential only permits sending as one shared
-  mailbox. [docs/INSTALL.md](INSTALL.md) Part 5 treats it as a required step, with a verification
-  command, for that reason.
+- **Limiting the app to one mailbox in Exchange Online is what bounds the blast radius.** Every
+  risk above is contained by it: even full compromise of the credential only permits sending as one
+  shared mailbox. [docs/INSTALL.md](INSTALL.md) Part 5 treats it as a required step, with a
+  verification command, for that reason: RBAC for Applications, or the legacy application access
+  policy.
 - **Transport security to Microsoft.** All requests go through the WordPress HTTP API, so the
   site's CA bundle and proxy configuration apply, TLS verification stays at WordPress's default
   (on), and after inherited finding 1 the scheme can never be anything but `https`.
 - **Multisite.** Options and transients are per-site, so one site's credentials are as reachable to
   a super admin as everything else on a network is — which is the multisite trust model, not a
-  property this plugin can change.
+  property this plugin can change. Two things the plugin does change: only a network administrator
+  can set the certificate path (finding 6), and uninstalling removes the settings from every site of
+  the network, not only the current one, because what stays behind includes a working client secret.
 
 ## Reporting a vulnerability
 

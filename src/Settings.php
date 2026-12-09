@@ -302,6 +302,17 @@ class Settings {
 	}
 
 	/**
+	 * Whether the current user may change the certificate path. On Multisite the path names a file
+	 * on a server every site shares, so only a network administrator may: a subsite administrator
+	 * could otherwise point it at another site's key, or use the error messages to probe files.
+	 *
+	 * @return bool
+	 */
+	public function current_user_can_set_certificate_path() {
+		return ! is_multisite() || current_user_can( 'manage_network_options' );
+	}
+
+	/**
 	 * Sanitises a settings-page submission into the stored option.
 	 *
 	 * Invalid values keep whatever was stored before, with a settings error explaining why. An
@@ -334,7 +345,7 @@ class Settings {
 		$clean = $this->sanitize_secret( $clean, $stored, $input, 'client_secret', __( 'Client secret', 'missivus' ) );
 		$clean = $this->sanitize_secret( $clean, $stored, $input, 'certificate_passphrase', __( 'Certificate passphrase', 'missivus' ) );
 
-		if ( ! $this->has_constant( 'certificate_path' ) && isset( $input['certificate_path'] ) ) {
+		if ( ! $this->has_constant( 'certificate_path' ) && isset( $input['certificate_path'] ) && $this->current_user_can_set_certificate_path() ) {
 			$path = sanitize_text_field( $input['certificate_path'] );
 
 			if ( '' === $path ) {

@@ -81,6 +81,32 @@ class SettingsTest extends MissivusTestCase {
 		$this->assertNotEmpty( \WpTestState::$settings_errors );
 	}
 
+	public function testASubsiteAdministratorCannotChangeTheCertificatePath() {
+		$this->configure();
+		update_option( Settings::OPTION, array_merge( get_option( Settings::OPTION ), array( 'certificate_path' => '/etc/a.pem' ) ) );
+		\WpTestState::$multisite   = true;
+		\WpTestState::$denied_caps = array( 'manage_network_options' );
+		$settings = new Settings();
+
+		$clean = $settings->sanitize( array( 'certificate_path' => '/etc/passwd', 'sender_mailbox' => 'other@example.com' ) );
+
+		$this->assertFalse( $settings->current_user_can_set_certificate_path() );
+		$this->assertSame( '/etc/a.pem', $clean['certificate_path'], 'the path names a file on the shared server' );
+		$this->assertSame( 'other@example.com', $clean['sender_mailbox'], 'the rest of the form still saves' );
+	}
+
+	public function testASuperAdministratorCan() {
+		$this->configure();
+		update_option( Settings::OPTION, array_merge( get_option( Settings::OPTION ), array( 'certificate_path' => '/etc/a.pem' ) ) );
+		\WpTestState::$multisite = true;
+		$settings = new Settings();
+
+		$clean = $settings->sanitize( array( 'certificate_path' => '/srv/missivus/b.pem' ) );
+
+		$this->assertTrue( $settings->current_user_can_set_certificate_path() );
+		$this->assertSame( '/srv/missivus/b.pem', $clean['certificate_path'] );
+	}
+
 	public function testTheAuthMethodOnlyTakesTheTwoKnownValues() {
 		$this->configure();
 		$settings = new Settings();

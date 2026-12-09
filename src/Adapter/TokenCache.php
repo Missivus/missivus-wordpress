@@ -29,7 +29,10 @@ class TokenCache implements TokenCacheInterface {
 	public function get( $key ) {
 		$value = get_transient( $key );
 
-		return is_string( $value ) && '' !== $value ? $value : null;
+		// A plain string is a token cached by 0.1.3: ignored, and replaced on the next request.
+		return is_array( $value ) && isset( $value['token'] ) && is_string( $value['token'] ) && '' !== $value['token']
+			? $value['token']
+			: null;
 	}
 
 	/**
@@ -48,7 +51,9 @@ class TokenCache implements TokenCacheInterface {
 			return;
 		}
 
-		set_transient( $key, $value, $ttl_seconds );
+		// Wrapped, because Settings → All Settings (/wp-admin/options.php) prints string options in
+		// full and shows an array only as SERIALIZED DATA. Not encryption: docs/SECURITY.md, 8.
+		set_transient( $key, array( 'token' => $value ), $ttl_seconds );
 	}
 
 	/**
