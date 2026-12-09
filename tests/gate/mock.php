@@ -44,6 +44,15 @@ function answer( array $gate, $host, $path, $body ) {
 			$half  = strpos( $gate['secret'], '~' );
 			return array( 401, $json, $start . str_repeat( '.', 2000 - $half - strlen( $start ) ) . $gate['secret'] . str_repeat( '.', 500 ) . '"}' );
 		}
+		if ( 'screenshot' === $scenario ) {
+			// For tools/wporg-assets: Microsoft's wording, with the example values and nothing else.
+			return array( 401, $json, json_encode( array(
+				'error'             => 'invalid_client',
+				'error_description' => "AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client secret ID, for a secret added to app '66666666-7777-8888-9999-000000000000'. Trace ID: 00000000-0000-0000-0000-000000000001 Correlation ID: 00000000-0000-0000-0000-000000000002 Timestamp: 2026-12-09 10:00:00Z",
+				'error_codes'       => array( 7000215 ),
+				'error_uri'         => 'https://login.microsoftonline.com/error?code=7000215',
+			), JSON_UNESCAPED_SLASHES ) );
+		}
 		if ( 'redirect' === $scenario ) {
 			return array( 307, array( 'Location: https://elsewhere.mock.test/token' ), '' );
 		}
