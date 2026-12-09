@@ -30,7 +30,7 @@ msgstr "https://missivus.com/en/wordpress"
 #: missivus.php:11
 #: src/Admin/SettingsPage.php:103
 msgid "Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login."
-msgstr "Envie o email do WordPress através do Microsoft 365 a partir de uma única caixa de correio partilhada, com a API Microsoft Graph. Sem SMTP e sem início de sessão de utilizador."
+msgstr "Envie os emails do WordPress através do Microsoft 365 a partir de uma única caixa de correio partilhada, com a API Microsoft Graph. Sem SMTP e sem início de sessão de utilizador."
 
 #. Author of the plugin
 #: missivus.php:15

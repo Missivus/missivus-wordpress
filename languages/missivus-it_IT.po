@@ -30,7 +30,7 @@ msgstr "https://missivus.com/en/wordpress"
 #: missivus.php:11
 #: src/Admin/SettingsPage.php:103
 msgid "Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login."
-msgstr "Invia la posta di WordPress tramite Microsoft 365 da una sola casella condivisa, con l’API Microsoft Graph. Niente SMTP e nessun accesso utente."
+msgstr "Invia le e-mail di WordPress tramite Microsoft 365 da un’unica casella condivisa, con l’API Microsoft Graph. Niente SMTP e nessun accesso utente."
 
 #. Author of the plugin
 #: missivus.php:15
@@ -136,7 +136,7 @@ msgstr "Servizi esterni"
 
 #: src/Admin/SettingsPage.php:135
 msgid "Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off."
-msgstr "Missivus contatta Microsoft solo quando invia posta. login.microsoftonline.com riceve l’ID della directory, l’ID dell’applicazione e la credenziale (il segreto client, o un token firmato con il tuo certificato), e restituisce un token di accesso. graph.microsoft.com riceve l’e-mail: contenuto, destinatari e allegati. outlook.office.com riceve il contenuto di ogni allegato di 3 MB o più, che Microsoft richiede di caricare a parte. Niente viene inviato finché il plugin è disattivato."
+msgstr "Missivus contatta Microsoft solo quando invia e-mail. login.microsoftonline.com riceve l’ID della directory, l’ID dell’applicazione e la credenziale (il segreto client, o un token firmato con il tuo certificato), e restituisce un token di accesso. graph.microsoft.com riceve l’e-mail: contenuto, destinatari e allegati. outlook.office.com riceve il contenuto di ogni allegato di 3 MB o più, che Microsoft richiede di caricare a parte. Non viene inviato nulla finché il plugin è disattivato."
 
 #: src/Admin/SettingsPage.php:136
 msgid "Microsoft’s terms"
