@@ -1,6 +1,6 @@
 # Missivus — security review
 
-The standing security document for Missivus for WordPress v0.1.3.
+The standing security document for Missivus for WordPress v0.1.4.
 
 Two halves. The first is inherited: the Microsoft Graph transport under
 `src/Vendor/Solvetus/Missivus/` is vendored **byte-for-byte unchanged** from
@@ -28,9 +28,9 @@ Nothing in this document contains a credential.
 | 3c | Redirects are not followed with credentials | **Fixed in 0.1.3** |
 | 4 | Secrets in HTML source, page output, or the browser | **Verified clean** |
 | 5 | Capability and nonce on the test-email endpoint | **Verified** |
-| 6 | Input validation on every setting | **Enforced** |
+| 6 | Input validation on every setting; on Multisite only a network administrator sets the certificate path | **Enforced**, path rule since 0.1.4 |
 | 7 | A constant-defined secret never touches the database | **Enforced** |
-| 8 | The Graph access token is cached in a transient | **Accepted, documented** |
+| 8 | The Graph access token is cached in a transient (hidden from /wp-admin/options.php since 0.1.4) | **Accepted, documented** |
 | 9 | A superuser can send test mail to any address, unthrottled | **Accepted, documented** |
 | 10 | A DB-stored client secret is stored in plaintext in wp_options | **Mitigated, not eliminated** |
 

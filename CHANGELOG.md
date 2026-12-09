@@ -6,6 +6,42 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 
 ## [Unreleased]
 
+## [0.1.4] — 2026-12-09
+
+Prepared for the WordPress.org plugin directory.
+
+### Security
+
+- **The cached access token is no longer shown in plain text on Settings → All Settings**
+  (`/wp-admin/options.php`). It is now stored as an array, which that page shows as "SERIALIZED
+  DATA". A token cached by 0.1.3 is ignored and replaced on the next send. Not encryption: finding 8
+  in [docs/SECURITY.md](docs/SECURITY.md).
+- **Multisite: only a network administrator can change the certificate path.** The path names a
+  file on a server every site shares; a subsite administrator could point it at another site's key.
+  For them the field is disabled, and a posted value is discarded.
+- **Multisite: uninstalling removes the settings from every site**, not only the current one. What
+  stayed behind included a working client secret.
+
+### Fixed
+
+- Notices on the settings page appeared twice: WordPress already prints them on Settings pages.
+- The test recipient is sanitised where it is read; an array is refused.
+
+### Changed
+
+- The settings page and the readme name all three Microsoft addresses Missivus contacts:
+  `login.microsoftonline.com`, `graph.microsoft.com`, and `outlook.office.com`, which receives each
+  attachment of 3 MB or more. They link Microsoft's terms and privacy statement.
+- The plugin no longer calls `load_plugin_textdomain()`: WordPress 6.8 and later load the shipped
+  translations through the `Domain Path` header.
+- Header: Plugin URI `https://missivus.com/en/wordpress`; a shorter description (WordPress.org allows
+  140 characters).
+- readme.txt rewritten for WordPress.org: contributor `missivus`, under 10 kB, an External services
+  section, no claims about other plugins. `tools/verify-release.sh` checks the size.
+- Docs: RBAC for Applications is the recommended way to limit the app to one mailbox (install guide
+  Part 5, ported from missivus-nextcloud). The application access policy is documented as legacy.
+- Translations (es_ES, fr_FR, it_IT, pt_PT): the new and changed strings.
+
 ## [0.1.3] — 2026-12-08
 
 ### Security
@@ -126,6 +162,7 @@ Initial release.
 - 46 PHPUnit tests against a mocked Graph; PHPCS with WordPress-Coding-Standards clean; the
   official Plugin Check passing; `php -l` clean under PHP 7.2, WordPress's floor.
 
+[0.1.4]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.1

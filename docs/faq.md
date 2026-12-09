@@ -15,7 +15,8 @@ from the end of December 2026, unavailable to new tenants from 2027, and the fin
 will be announced in the second half of 2027 (see Microsoft's
 [announcement](https://techcommunity.microsoft.com/blog/exchange/exchange-online-to-retire-basic-auth-for-client-submission-smtp-auth/4114750)
 and [updated timeline](https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835)).
-What remains after that is SMTP AUTH with OAuth2, which WordPress's PHPMailer path does not speak.
+What remains after that is SMTP AUTH with OAuth2. PHPMailer can speak it, but WordPress has no way
+to set it up.
 And even while it still works, SMTP means a licensed user account whose password sits on your
 server as a shared credential, with no way to scope what it can do.
 
@@ -78,22 +79,28 @@ If you never send attachments over 3 MB you can grant `Mail.Send` alone. If you 
 `Mail.ReadWrite` is missing, the failure is loud and names the permission rather than being
 mysterious.
 
-Both permissions are scoped by the same application access policy, so `Mail.ReadWrite` grants nothing
-outside the one shared mailbox.
+Both permissions are limited to the one shared mailbox: with RBAC for Applications you assign the
+`Application Mail.ReadWrite` role to the same mailbox scope; with the legacy access policy, the policy
+covers every permission consented in Entra.
 
-## Is the application access policy really necessary?
+## Do I really have to limit the app to one mailbox?
 
 Yes — treat it as part of the installation, not as hardening you might do later.
 
 Without it, `Mail.Send` as an application permission means the app can send as **any mailbox in your
-tenant**. The policy narrows it to one. That single step is what turns "an app that can impersonate
-everybody" into "an app that can send as noreply@". The guide gives you the exact commands, including
-`Test-ApplicationAccessPolicy` to prove that another mailbox comes back **Denied** before you go any
-further.
+tenant**. Exchange Online narrows it to one. That single step is what turns "an app that can
+impersonate everybody" into "an app that can send as noreply@". The guide gives you the exact
+commands, and a test that must show another mailbox is out of reach before you go any further.
 
-Note that Exchange scopes a policy to a *group*, not a mailbox, so the guide has you create a
-security group whose only member is the shared mailbox. Nobody ever sends to that group; it exists so
-the policy has something to point at.
+## RBAC for Applications or an application access policy?
+
+RBAC for Applications in Exchange Online is the recommended method: it is Microsoft's current
+mechanism and replaces application access policies, which Microsoft asks you not to create any more.
+You grant the app the `Mail.Send` role in Exchange, already limited to one mailbox, instead of
+consenting to it tenant-wide in Entra. The application access policy is the legacy alternative; it
+still works and suits tenants that already use it. The install guide (Part 5) covers both. Do not
+combine them for the same app: Exchange adds the grants together, so a tenant-wide `Mail.Send`
+consent in Entra defeats an RBAC scope.
 
 ## The test email button is greyed out. What now?
 
@@ -160,7 +167,7 @@ The common ones, in full in the [installation guide's troubleshooting table](INS
 | `AADSTS7000215` | Wrong client secret — often the Secret **ID** was copied instead of the **Value** |
 | `AADSTS900023` | Wrong Directory (tenant) ID |
 | `AADSTS700027` | The certificate WordPress is using is not the one uploaded to Entra |
-| `ErrorAccessDenied` | The application access policy does not cover this mailbox, or admin consent was never granted |
+| `ErrorAccessDenied` | The app's scope does not cover this mailbox, the permission was never granted, or a new RBAC assignment has not reached Exchange yet (up to 2 hours) |
 | `ErrorAccessDenied` only on big attachments | `Mail.ReadWrite` is missing |
 | `MailboxNotEnabledForRESTAPI` | The sender address is not a real Exchange Online mailbox |
 | "mailbox is either inactive, soft-deleted…" | The mailbox has not finished provisioning — wait and retry |

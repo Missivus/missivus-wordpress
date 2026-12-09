@@ -11,42 +11,37 @@ WordPress has no email API of its own. `wp_mail()` sends only through PHPMailer,
 PHP's `mail()` — and `mail()` from a web server usually lands in spam regardless. For Microsoft
 365 that means SMTP AUTH with basic authentication — a licensed user's password stored on your
 server as a shared credential, on a path Microsoft is retiring: disabled by default for existing
-tenants from the end of December 2026, unavailable to new tenants from 2027, with final removal to
-follow in the second half of 2027. WordPress's PHPMailer path cannot do the OAuth2 SMTP that
-replaces it. Sooner or later the password resets, order confirmations and form notifications stop.
+tenants from the end of December 2026, unavailable to new tenants from 2027, with a final removal
+date to be announced in the second half of 2027. PHPMailer can do the OAuth2 SMTP that replaces it, but WordPress
+has no way to set that up. Sooner or later the password resets, order confirmations and form notifications stop.
 
 Missivus short-circuits `wp_mail()` — through WordPress's own `pre_wp_mail` seam — into the
 Microsoft Graph API, using **OAuth2 client credentials** and the **Mail.Send application
 permission**, sending as one shared mailbox you nominate. Every email WordPress produces goes out
 that way — there is nothing to switch over form by form.
 
-### Application permissions, not a delegated login
+### One shared mailbox, and nobody signs in
 
-The usual Microsoft 365 mailers use *delegated* authentication: a multi-tenant app, a redirect URI,
-and a human who clicks "Connect" so that mail goes out as their account. That is the wrong shape for
-a server. It breaks when that person leaves, when their password changes, and when MFA policy
-tightens.
+Missivus uses an app registration in your own tenant with an application permission. So:
 
-| | Delegated mailers | Missivus |
-| --- | --- | --- |
-| Who sends | A named person's account | A shared mailbox |
-| Setup | A human clicks "Connect" | Nothing to click |
-| Survives an employee leaving | No | Yes |
-| Mailbox licence needed | Yes | No |
-| Scope | Whatever that person can reach | One mailbox, enforced by Exchange |
-| Cost | Often a paid extension | Free, GPLv3 |
+- **Who sends:** a shared mailbox, not a named person's account.
+- **Setup:** an administrator creates the app registration once. Nobody signs in, then or later.
+- **Someone leaves the company:** nothing changes.
+- **Mailbox licence:** none; a shared mailbox is free.
+- **Scope:** one mailbox, enforced by Exchange Online.
+- **Cost:** free, GPLv3.
 
-The scoping is what makes this safe. An **Exchange application access policy** restricts the app
-registration to the single shared mailbox, so the `Mail.Send` permission cannot touch any other
-mailbox in your tenant — and the install guide treats that step as first-class, with a command to
-verify it actually took effect.
+The scoping is what makes this safe. Exchange Online limits the app registration to the single
+shared mailbox, so the `Mail.Send` permission cannot touch any other mailbox in your tenant. The
+install guide treats that step as required and gives a command to check that it took effect: RBAC
+for Applications (recommended), or the legacy application access policy.
 
 ### What it does
 
 - **Everything `wp_mail()` supports:** HTML and plaintext, multiple recipients, Cc, Bcc, Reply-To,
   and attachments.
-- **Large attachments never fail on size.** Files under 3 MB go inline; anything larger is uploaded
-  through a Graph upload session automatically. There is no setting that can get this wrong.
+- **Large attachments.** Files under 3 MB go inline; each attachment of 3 MB or more is uploaded
+  through a Graph upload session automatically. There is no setting for it.
 - **Client secret or certificate.** A client secret is the quickest way in and is the default; a
   certificate is supported as optional hardening.
 - **Secrets can stay out of the database.** Every value can come from a `MISSIVUS_*` constant in
@@ -63,7 +58,7 @@ verify it actually took effect.
 
 - WordPress 6.9 or later, PHP 8.3 or later with the `openssl` and `json` extensions
 - A Microsoft 365 tenant, and an administrator who can create an app registration, grant admin
-  consent, and run one Exchange Online PowerShell command
+  consent, and run a few Exchange Online PowerShell commands
 - A shared mailbox to send from. It needs **no licence**
 
 ### Getting started
@@ -104,17 +99,21 @@ The plugin needs an app registration before any of the above will work. Full ste
 instructions are in **[docs/INSTALL.md](docs/INSTALL.md)**. In outline:
 
 1. Create an app registration in Microsoft Entra.
-2. Grant it the **Mail.Send** application permission — plus **Mail.ReadWrite** if you send
-   attachments over 3 MB — and grant admin consent.
+2. Only if you will use the legacy application access policy: grant it the **Mail.Send**
+   application permission — plus **Mail.ReadWrite** if you send attachments over 3 MB — and grant
+   admin consent. With RBAC for Applications (step 5, recommended) skip this: Exchange grants the
+   same permissions there, already limited to one mailbox, and a grant in Entra would cancel that
+   limit.
 3. Add a **client secret** (or a certificate, if you would rather — see the guide). Name it
    `missivus-wordpress-<your site hostname>`, so it stays identifiable among the other app
    registrations in your tenant.
 4. Create the shared mailbox you want WordPress to send from. Make it a company-wide no-reply
    address — `noreply@yourcompany.com`, display name your company name — rather than a
    WordPress-specific one. Other tools can send from the same mailbox later: each gets its own app
-   registration scoped by the same kind of policy, so credentials stay separate while the sender
+   registration, limited to the same mailbox, so credentials stay separate while the sender
    address stays consistent.
-5. Create an **application access policy** in Exchange Online scoping the app to that one mailbox.
+5. Limit the app to that one mailbox in Exchange Online: **RBAC for Applications** (recommended), or
+   the legacy application access policy. [docs/INSTALL.md](docs/INSTALL.md) Part 5 has both.
 
 ## Configuration
 

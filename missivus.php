@@ -9,7 +9,7 @@
  * Plugin Name:       Missivus
  * Plugin URI:        https://missivus.com/en/wordpress
  * Description:       Send WordPress email through Microsoft 365 from one shared mailbox, using the Microsoft Graph API. No SMTP and no user login.
- * Version:           0.1.3
+ * Version:           0.1.4
  * Requires at least: 6.9
  * Requires PHP:      8.3
  * Author:            Solvetus
@@ -50,7 +50,7 @@ if ( PHP_VERSION_ID < 80300 ) {
 	return;
 }
 
-define( 'MISSIVUS_VERSION', '0.1.3' );
+define( 'MISSIVUS_VERSION', '0.1.4' );
 define( 'MISSIVUS_PLUGIN_FILE', __FILE__ );
 
 require_once __DIR__ . '/src/Autoloader.php';

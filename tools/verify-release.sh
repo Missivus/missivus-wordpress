@@ -20,6 +20,10 @@ grep -qF "## [$version]" CHANGELOG.md || fail "CHANGELOG.md has no entry for $ve
 if grep -n '^#' "docs/release-notes/$version.md"; then fail "git drops lines starting with # from a tag message"; fi
 grep -qF "\"Project-Id-Version: Missivus $version" languages/missivus.pot || fail "languages/missivus.pot is not $version"
 
+# WordPress.org warns above 10 kB: https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/
+size="$(wc -c < readme.txt | tr -d ' ')"
+[ "$size" -le 10000 ] || fail "readme.txt is $size bytes; WordPress.org allows 10000"
+
 for field in 'Requires at least' 'Requires PHP'; do
   [ "$(header "$field")" = "$(readme "$field")" ] || fail "'$field' differs between missivus.php and readme.txt"
 done
