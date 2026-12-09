@@ -3,7 +3,9 @@
 # Builds dist/missivus-<version>.zip with missivus/ as the top-level folder.
 #
 # Allowlist, not blocklist: only what the plugin needs at runtime ships. No tests, no tools,
-# no docs-internal, no composer files, no .github, no development configs.
+# no docs-internal, no composer files, no .github, no development configs, and no translations:
+# WordPress.org delivers those from translate.wordpress.org. languages/ stays in the repository
+# as the source to import there.
 
 set -euo pipefail
 
@@ -24,7 +26,6 @@ mkdir -p "$STAGE/missivus"
 # The allowlist.
 cp missivus.php uninstall.php readme.txt LICENSE "$STAGE/missivus/"
 cp -R src "$STAGE/missivus/src"
-cp -R languages "$STAGE/missivus/languages"
 
 # Belt and braces: nothing hidden, nothing OS-droppings.
 find "$STAGE" -name '.DS_Store' -delete

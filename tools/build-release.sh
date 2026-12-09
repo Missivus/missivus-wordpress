@@ -32,6 +32,13 @@ export_tree "$work/plugin"
 [ -f "$work/plugin/$package" ] || { echo "This commit is not version $version" >&2; exit 1; }
 inside="$(unzip -p "$work/plugin/$package" missivus/missivus.php | sed -n 's/^ \* Version: *//p')"
 [ "$inside" = "$version" ] || { echo "The package says $inside, not $version" >&2; exit 1; }
+# WordPress.org: translations come from translate.wordpress.org, never from the zip.
+if unzip -Z1 "$work/plugin/$package" | grep -E '^missivus/languages/|\.(po|mo|pot|l10n\.php)$'; then
+  echo "The package contains translation files" >&2; exit 1
+fi
+if unzip -p "$work/plugin/$package" missivus/missivus.php | grep -q '^ \* Domain Path:'; then
+  echo "missivus.php has a Domain Path, and the package has no languages folder" >&2; exit 1
+fi
 
 mkdir -p dist
 cp "$work/plugin/$package" "$package"

@@ -6,9 +6,11 @@ One boundary: the Microsoft Graph transport under `src/Vendor/Solvetus/Missivus/
 **unchanged** from [missivus-matomo](https://github.com/Solvetus/missivus-matomo). Fixes to it go
 upstream there first, never here.
 
-Non-English strings in this repository (`languages/*.po`) are AI-produced and
-human-reviewed, not written by native speakers of every language. Corrections
-are welcome and appreciated.
+Translations are made on [translate.wordpress.org](https://translate.wordpress.org/), and the
+plugin package carries none. `languages/` holds the Portuguese, French, Spanish and Italian
+translations made before that (AI-produced and reviewed by a person, not by native speakers of every
+language): the `.po` files are the source to import there, and the `.mo` files are compiled from
+them. Once the plugin is on translate.wordpress.org, corrections go there.
 
 No CLA or DCO is required to contribute.
 
