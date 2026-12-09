@@ -135,8 +135,8 @@ msgid "External services"
 msgstr "Serviços externos"
 
 #: src/Admin/SettingsPage.php:135
-msgid "Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off."
-msgstr "O Missivus só contacta a Microsoft quando envia email. login.microsoftonline.com recebe o ID do diretório, o ID da aplicação e a credencial (o segredo do cliente, ou um token assinado com o seu certificado), e devolve um token de acesso. graph.microsoft.com recebe o email: conteúdo, destinatários e anexos. outlook.office.com recebe o conteúdo de cada anexo de 3 MB ou mais, que a Microsoft exige que seja carregado à parte. Nada é enviado enquanto o plugin estiver desligado."
+msgid "Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office365.com or outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off."
+msgstr "O Missivus só contacta a Microsoft quando envia email. login.microsoftonline.com recebe o ID do diretório, o ID da aplicação e a credencial (o segredo do cliente, ou um token assinado com o seu certificado), e devolve um token de acesso. graph.microsoft.com recebe o email: conteúdo, destinatários e anexos. outlook.office365.com ou outlook.office.com recebe o conteúdo de cada anexo de 3 MB ou mais, que a Microsoft exige que seja carregado à parte. Nada é enviado enquanto o plugin estiver desligado."
 
 #: src/Admin/SettingsPage.php:136
 msgid "Microsoft’s terms"

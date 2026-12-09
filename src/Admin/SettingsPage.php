@@ -132,7 +132,7 @@ class SettingsPage {
 
 			<h2><?php esc_html_e( 'External services', 'missivus' ); ?></h2>
 			<p>
-				<?php esc_html_e( 'Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off.', 'missivus' ); ?>
+				<?php esc_html_e( 'Missivus contacts Microsoft only when it sends email. login.microsoftonline.com receives your Directory ID, Application ID and credential (the client secret, or a token signed with your certificate), and returns an access token. graph.microsoft.com receives the email: content, recipients and attachments. outlook.office365.com or outlook.office.com receives the content of each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. Nothing is sent while the plugin is switched off.', 'missivus' ); ?>
 				<a href="https://learn.microsoft.com/legal/microsoft-apis/terms-of-use" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Microsoft’s terms', 'missivus' ); ?></a>
 				·
 				<a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Microsoft’s privacy statement', 'missivus' ); ?></a>

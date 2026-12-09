@@ -50,7 +50,7 @@ Missivus connects to Microsoft, and only when it sends email. Nothing is sent wh
 
 * **login.microsoftonline.com** (Microsoft Entra ID), to get an access token. It receives your Directory (tenant) ID, Application (client) ID and credential: the client secret, or a token signed with your certificate. It returns an access token, which Missivus caches for up to 55 minutes.
 * **graph.microsoft.com** (Microsoft Graph), to send the email. It receives the email: content, recipients, attachments and embedded images.
-* **outlook.office.com** (Exchange Online), for each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. It receives the content of that attachment.
+* **outlook.office365.com** or **outlook.office.com** (Exchange Online), for each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own, to an address it returns. It receives the content of that attachment.
 
 If you set `MISSIVUS_LOGIN_BASE_URL` or `MISSIVUS_GRAPH_BASE_URL` for a national cloud, those addresses replace the first two, and attachments go to the upload address that cloud's Graph returns.
 
@@ -92,6 +92,10 @@ Yes. Images passed with the `embeds` argument of `wp_mail()` (WordPress 6.9) are
 
 The recipients, subject, body, attachments and embedded images do. The From address is always the shared mailbox. Of the headers, From, Reply-To, Cc, Bcc and Content-Type are carried over; others, such as `List-Unsubscribe` or `X-…` headers, are dropped with a note in the log. WordPress's PHPMailer is not used, so changes made in the `phpmailer_init` action (a plain-text alternative body, for instance) have no effect.
 
+= My server can only reach allowed hosts. Which must I allow? =
+
+login.microsoftonline.com and graph.microsoft.com, and for attachments of 3 MB or more both upload hosts, outlook.office365.com and outlook.office.com.
+
 = Does it work on Multisite? =
 
 Yes, per site: each site has its own settings, or uses the network's constants. Only a network administrator can set the certificate path. Uninstalling removes the settings from every site.
@@ -111,16 +115,14 @@ Ask in this plugin's support forum or write to support@missivus.com. Bugs can al
 = 0.1.5 =
 * Images embedded with the `embeds` argument of `wp_mail()` (WordPress 6.9) are sent inline. One of 3 MB or more is sent as an ordinary attachment; one that cannot be read is left out, and the email is sent.
 * The readme says exactly which parts of `wp_mail()` reach Microsoft.
+* The settings page and this readme name both upload hosts for attachments of 3 MB or more: outlook.office365.com and outlook.office.com.
 * The plugin no longer includes translations: they will come from translate.wordpress.org. Until then, Missivus is in English.
 
 = 0.1.4 =
-* The settings page and this readme now name all three Microsoft addresses Missivus contacts. outlook.office.com receives each attachment of 3 MB or more.
+* The settings page and this readme name every Microsoft address Missivus contacts.
 * Security: the cached access token no longer appears in plain text under Settings → All Settings.
-* Security, Multisite: only a network administrator can change the certificate path.
-* Multisite: uninstalling removes the settings from every site, not only the current one.
+* Security, Multisite: only a network administrator can change the certificate path, and uninstalling removes the settings from every site.
 * Fixed: notices on the settings page appeared twice.
-* WordPress now loads the translations itself; the plugin no longer does.
-* Docs: RBAC for Applications is the recommended way to limit the app to one mailbox. Application access policies are legacy.
 
 Earlier versions: see [CHANGELOG.md](https://github.com/Missivus/missivus-wordpress/blob/main/CHANGELOG.md).
 

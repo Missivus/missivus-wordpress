@@ -70,6 +70,18 @@ safe path.
 
 There is no setting for this and no way to configure it wrongly.
 
+## My server can only reach allowed hosts. Which must I allow?
+
+`login.microsoftonline.com` (the access token) and `graph.microsoft.com` (the email), always. For
+attachments of 3 MB or more, also both upload hosts, `outlook.office365.com` and `outlook.office.com`.
+Microsoft returns the upload address with each upload session: its documentation names
+`outlook.office.com`, and a live send in December 2026 got `outlook.office365.com`. If an upload host is
+blocked, ordinary email still goes out and only those large attachments fail, with the cause in the
+log.
+
+A national cloud (`MISSIVUS_LOGIN_BASE_URL`, `MISSIVUS_GRAPH_BASE_URL`) has its own hosts: allow those
+instead.
+
 ## Why does the guide ask for Mail.ReadWrite as well as Mail.Send?
 
 Only for that large-attachment path. Creating a draft message and opening an attachment upload

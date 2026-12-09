@@ -30,9 +30,14 @@ Answers the WordPress.org pre-review of 0.1.4.
   `Domain Path` header is removed, and `tools/build-release.sh` refuses a package with translation
   files. A site that needs one before the language packs exist can copy the `.mo` file into
   `wp-content/languages/plugins/` (README, "Translations").
+- **Both upload hosts are disclosed.** A live send uploaded a 3.5 MB attachment to
+  `outlook.office365.com`; Microsoft's documentation, and since 0.1.4 the readme and the settings
+  page, name only `outlook.office.com`. The settings page, readme.txt and the FAQ now name both. The
+  string changed in the `.pot` and in the four `.po` files (host names only), and the `.mo` files are
+  recompiled. A new FAQ lists the hosts an outbound allowlist must permit.
 - readme.txt says exactly what reaches Microsoft: which headers are carried over, and that
-  `phpmailer_init` has no effect. It no longer claims "everything `wp_mail()` supports". The 0.1.3
-  entries moved out of it, to stay under 10 kB; they remain below.
+  `phpmailer_init` has no effect. It no longer claims "everything `wp_mail()` supports". To stay
+  under 10 kB, its 0.1.3 entries moved out and its 0.1.4 entry is shorter; both remain in full below.
 
 ### Fixed
 
