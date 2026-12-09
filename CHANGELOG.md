@@ -6,6 +6,39 @@ All notable changes to Missivus for WordPress are recorded here. The format foll
 
 ## [Unreleased]
 
+## [0.1.5] — 2026-12-09
+
+Answers the WordPress.org pre-review of 0.1.4.
+
+### Added
+
+- **Embedded images.** The `embeds` argument WordPress 6.9 added to `wp_mail()` is supported: each
+  image goes to Graph as an inline attachment under its Content-ID (the array key, as in WordPress),
+  so `<img src="cid:…">` resolves, and the `wp_mail_embed_args` filter is applied as WordPress does.
+  Until now embeds were dropped with a warning. Two limits, each with one warning naming the image
+  by position and file type only:
+  - an image that cannot be read is skipped and the rest is sent, as WordPress's own mailer does (an
+    unreadable *attachment* still fails the send);
+  - an image of 3 MB or more is sent as an ordinary attachment. Graph uploads files that size
+    separately, and the vendored transport does not yet give that upload a Content-ID; the fix goes
+    to missivus-matomo first.
+
+### Changed
+
+- **The plugin package carries no translations.** WordPress.org delivers them from
+  translate.wordpress.org. `languages/` stays in the repository as the source to import there; the
+  `Domain Path` header is removed, and `tools/build-release.sh` refuses a package with translation
+  files. A site that needs one before the language packs exist can copy the `.mo` file into
+  `wp-content/languages/plugins/` (README, "Translations").
+- readme.txt says exactly what reaches Microsoft: which headers are carried over, and that
+  `phpmailer_init` has no effect. It no longer claims "everything `wp_mail()` supports". The 0.1.3
+  entries moved out of it, to stay under 10 kB; they remain below.
+
+### Fixed
+
+- Docs: `Mail.ReadWrite` is needed when an email's attachments add up to 3 MB or more, not only when
+  one file is that size. The draft path is chosen on the total.
+
 ## [0.1.4] — 2026-12-09
 
 Prepared for the WordPress.org plugin directory.
@@ -162,6 +195,7 @@ Initial release.
 - 46 PHPUnit tests against a mocked Graph; PHPCS with WordPress-Coding-Standards clean; the
   official Plugin Check passing; `php -l` clean under PHP 7.2, WordPress's floor.
 
+[0.1.5]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Missivus/missivus-wordpress/releases/tag/v0.1.2

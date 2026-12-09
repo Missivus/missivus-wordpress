@@ -4,7 +4,7 @@ Tags: email, microsoft 365, office 365, wp_mail
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.1.4
+Stable tag: 0.1.5
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,7 +26,7 @@ Why not SMTP? Microsoft is retiring basic authentication for SMTP AUTH: disabled
 
 = What it does =
 
-* Everything `wp_mail()` supports: HTML and plain text, several recipients, Cc, Bcc, Reply-To and attachments.
+* HTML or plain text, several recipients, Cc, Bcc, Reply-To, attachments, and images embedded with the `embeds` argument that WordPress 6.9 added to `wp_mail()`.
 * A client secret, or a certificate as optional hardening.
 * Constants in `wp-config.php` (`MISSIVUS_TENANT_ID`, `MISSIVUS_CLIENT_ID`, `MISSIVUS_CLIENT_SECRET`, `MISSIVUS_SENDER` and others) win over the settings page and are never written to the database.
 * Nothing fails silently. A failed send is logged, announced on the `wp_mail_failed` action and reported as failed, unless you turn on the fallback to WordPress's own mailer.
@@ -40,7 +40,7 @@ Why not SMTP? Microsoft is retiring basic authentication for SMTP AUTH: disabled
 * A Microsoft 365 tenant, and an administrator who can create an app registration and run a few Exchange Online PowerShell commands.
 * A shared mailbox to send from.
 
-Missivus is free and open source (GPLv3), made by [Solvetus](https://solvetus.com). The translations (Portuguese, French, Spanish, Italian) are AI-produced and reviewed by a person; corrections are welcome.
+Missivus is free and open source (GPLv3), made by [Solvetus](https://solvetus.com). Translations come from translate.wordpress.org.
 
 Missivus is not affiliated with, endorsed by or sponsored by Microsoft. Microsoft, Microsoft 365 and Outlook are trademarks of the Microsoft group of companies.
 
@@ -49,7 +49,7 @@ Missivus is not affiliated with, endorsed by or sponsored by Microsoft. Microsof
 Missivus connects to Microsoft, and only when it sends email. Nothing is sent while the plugin is switched off, and nothing goes to Solvetus or anyone else.
 
 * **login.microsoftonline.com** (Microsoft Entra ID), to get an access token. It receives your Directory (tenant) ID, Application (client) ID and credential: the client secret, or a token signed with your certificate. It returns an access token, which Missivus caches for up to 55 minutes.
-* **graph.microsoft.com** (Microsoft Graph), to send the email. It receives the email: content, recipients and attachments.
+* **graph.microsoft.com** (Microsoft Graph), to send the email. It receives the email: content, recipients, attachments and embedded images.
 * **outlook.office.com** (Exchange Online), for each attachment of 3 MB or more, which Microsoft requires to be uploaded on its own. It receives the content of that attachment.
 
 If you set `MISSIVUS_LOGIN_BASE_URL` or `MISSIVUS_GRAPH_BASE_URL` for a national cloud, those addresses replace the first two, and attachments go to the upload address that cloud's Graph returns.
@@ -60,7 +60,7 @@ These services are provided by Microsoft under the [Microsoft Product Terms](htt
 
 1. Install and activate the plugin. That changes nothing yet: Missivus starts switched off, and WordPress sends email as before.
 2. In Microsoft Entra, create an app registration and give it a client secret.
-3. Create a shared mailbox to send from, and limit the app to it in Exchange Online. RBAC for Applications is the recommended way; it grants the **Mail.Send** permission already limited to that mailbox (add **Mail.ReadWrite** for attachments of 3 MB or more).
+3. Create a shared mailbox to send from, and limit the app to it in Exchange Online. RBAC for Applications is the recommended way; it grants the **Mail.Send** permission already limited to that mailbox (add **Mail.ReadWrite** if an email's attachments can add up to 3 MB or more).
 4. In WordPress, open **Settings → Missivus**. Fill in the Directory (tenant) ID, Application (client) ID, client secret and sender mailbox, tick **Send email through Microsoft Graph**, and save.
 5. Click **Send test email**.
 
@@ -86,7 +86,11 @@ The shared mailbox, always: Exchange refuses anything else. When something asked
 
 = Do embedded images work? =
 
-Not yet. Images passed with the `embeds` argument that WordPress 6.9 added to `wp_mail()` are left out, with a warning in the log. Images linked by URL work.
+Yes. Images passed with the `embeds` argument of `wp_mail()` (WordPress 6.9) are sent inline, so `<img src="cid:…">` in the HTML shows them, and the `wp_mail_embed_args` filter works as in WordPress. An image that cannot be read is left out, with a warning in the log. One of 3 MB or more is sent as an ordinary attachment, with a warning: Microsoft takes files that size in a separate upload, which Missivus cannot place inline yet.
+
+= Does everything I pass to wp_mail() reach Microsoft? =
+
+The recipients, subject, body, attachments and embedded images do. The From address is always the shared mailbox. Of the headers, From, Reply-To, Cc, Bcc and Content-Type are carried over; others, such as `List-Unsubscribe` or `X-…` headers, are dropped with a note in the log. WordPress's PHPMailer is not used, so changes made in the `phpmailer_init` action (a plain-text alternative body, for instance) have no effect.
 
 = Does it work on Multisite? =
 
@@ -104,6 +108,11 @@ Ask in this plugin's support forum or write to support@missivus.com. Bugs can al
 
 == Changelog ==
 
+= 0.1.5 =
+* Images embedded with the `embeds` argument of `wp_mail()` (WordPress 6.9) are sent inline. One of 3 MB or more is sent as an ordinary attachment; one that cannot be read is left out, and the email is sent.
+* The readme says exactly which parts of `wp_mail()` reach Microsoft.
+* The plugin no longer includes translations: they will come from translate.wordpress.org. Until then, Missivus is in English.
+
 = 0.1.4 =
 * The settings page and this readme now name all three Microsoft addresses Missivus contacts. outlook.office.com receives each attachment of 3 MB or more.
 * Security: the cached access token no longer appears in plain text under Settings → All Settings.
@@ -113,19 +122,12 @@ Ask in this plugin's support forum or write to support@missivus.com. Bugs can al
 * WordPress now loads the translations itself; the plugin no longer does.
 * Docs: RBAC for Applications is the recommended way to limit the app to one mailbox. Application access policies are legacy.
 
-= 0.1.3 =
-* Requires PHP 8.3 and WordPress 6.9.
-* Security: other plugins received Microsoft's full error, with your tenant ID, application ID and mailbox. Form plugins could show it to visitors. They now get a short message with a reference.
-* Security: the PHP error log no longer holds Microsoft's error text, your IDs, the mailbox, visitors' addresses or attachment names.
-* Security: redirects are no longer followed.
-* Site Health warns when PHP may lack the November 2026 security fixes.
-
 Earlier versions: see [CHANGELOG.md](https://github.com/Missivus/missivus-wordpress/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
 
+= 0.1.5 =
+Sends embedded images inline. Translations are no longer included and will come from translate.wordpress.org; until then Missivus is in English.
+
 = 0.1.4 =
 Hides the cached access token from Settings → All Settings, removes the settings from every site on Multisite uninstall, and lets only network administrators set the certificate path. Nothing to reconfigure.
-
-= 0.1.3 =
-Security fix: other plugins could show Microsoft's full error to visitors. Needs PHP 8.3 and WordPress 6.9.
